@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<graphml xmlns="http://graphml.graphdrawing.org/xmlns"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://graphml.graphdrawing.org/xmlns
+         http://graphml.graphdrawing.org/xmlns/1.0/graphml.xsd">
+<!-- Created by igraph -->
+  <key id="v_workload" for="node" attr.name="workload" attr.type="double"/>
+  <key id="v_max_width" for="node" attr.name="max_width" attr.type="double"/>
+  <key id="v_task_type" for="node" attr.name="task_type" attr.type="string"/>
+  <key id="v_task_name" for="node" attr.name="task_name" attr.type="string"/>
+  <key id="v_instance" for="node" attr.name="instance" attr.type="double"/>
+  <key id="e_data_transfer" for="edge" attr.name="data_transfer" attr.type="double"/>
+  <graph id="G" edgedefault="directed">
+    <node id="n0">
+      <data key="v_workload">1</data>
+      <data key="v_max_width">1</data>
+      <data key="v_task_type">MEMORY</data>
+      <data key="v_task_name">read1</data>
+      <data key="v_instance">0</data>
+    </node>
+    <node id="n1">
+      <data key="v_workload">1</data>
+      <data key="v_max_width">1</data>
+      <data key="v_task_type">MEMORY</data>
+      <data key="v_task_name">read2</data>
+      <data key="v_instance">0</data>
+    </node>
+    <node id="n2">
+      <data key="v_workload">2</data>
+      <data key="v_max_width">1024</data>
+      <data key="v_task_type">FMULT</data>
+      <data key="v_task_name">grayscale1</data>
+      <data key="v_instance">0</data>
+    </node>
+    <node id="n3">
+      <data key="v_workload">2</data>
+      <data key="v_max_width">1024</data>
+      <data key="v_task_type">FMULT</data>
+      <data key="v_task_name">grayscale2</data>
+      <data key="v_instance">0</data>
+    </node>
+    <node id="n4">
+      <data key="v_workload">6</data>
+      <data key="v_max_width">1024</data>
+      <data key="v_task_type">FMULT</data>
+      <data key="v_task_name">sobel1</data>
+      <data key="v_instance">0</data>
+    </node>
+    <node id="n5">
+      <data key="v_workload">6</data>
+      <data key="v_max_width">1024</data>
+      <data key="v_task_type">FMULT</data>
+      <data key="v_task_name">sobel2</data>
+      <data key="v_instance">0</data>
+    </node>
+    <node id="n6">
+      <data key="v_workload">10</data>
+      <data key="v_max_width">1024</data>
+      <data key="v_task_type">SIMD</data>
+      <data key="v_task_name">sad</data>
+      <data key="v_instance">0</data>
+    </node>
+    <node id="n7">
+      <data key="v_workload">1</data>
+      <data key="v_max_width">1</data>
+      <data key="v_task_type">MEMORY</data>
+      <data key="v_task_name">write</data>
+      <data key="v_instance">2</data>
+    </node>
+    <edge source="n0" target="n2">
+      <data key="e_data_transfer">18.6624</data>
+    </edge>
+    <edge source="n1" target="n3">
+      <data key="e_data_transfer">18.6624</data>
+    </edge>
+    <edge source="n2" target="n4">
+      <data key="e_data_transfer">6.2208</data>
+    </edge>
+    <edge source="n3" target="n5">
+      <data key="e_data_transfer">6.2208</data>
+    </edge>
+    <edge source="n4" target="n6">
+      <data key="e_data_transfer">6.2208</data>
+    </edge>
+    <edge source="n5" target="n6">
+      <data key="e_data_transfer">6.2208</data>
+    </edge>
+    <edge source="n6" target="n7">
+      <data key="e_data_transfer">18.6624</data>
+    </edge>
+  </graph>
+</graphml>
