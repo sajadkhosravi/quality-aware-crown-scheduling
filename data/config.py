@@ -1,0 +1,4 @@
+ILP_CONFIG = {
+    "OPTIMIZER_TIME_OUT": 5 * 60
+}
+
