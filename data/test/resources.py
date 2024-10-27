@@ -26,7 +26,7 @@ resources = {
                  10.5222, 12.1103]  # SIMD
     },
 
-    "idle_power": 62.70,
+    # "idle_power": 62.70,
     # "base_power": 73.475,
 
     # Intel Xeon E5-1620 v3
