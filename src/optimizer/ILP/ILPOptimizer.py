@@ -1,0 +1,249 @@
+from src.optimizer.optimizer import Optimizer
+from data.config import ILP_CONFIG as config
+from src.modules.optimizationStatus import Status as OPT_STATUS
+
+import gurobipy as grb
+import pandas as pd
+import time
+
+
+class ILPOptimizer(Optimizer):
+
+    def __init__(self, resources, task_graph_handler, min_quality=-1, max_makespan_eff=1):
+        super().__init__(resources, task_graph_handler, min_quality, max_makespan_eff)
+
+        # ---------------- Load Optimizer -----------------
+        self.opt_model = grb.Model(name="MIP Model")
+        self.opt_model.setParam('TimeLimit', config["OPTIMIZER_TIME_OUT"])
+        # =================================================
+        self.I = []
+        self.J = []
+        self.V = []
+        self.F = []
+        self.V_FIN_FOUT = []
+        self.K = range(1, len(self.resources["frequencies"]) + 1)
+        self.x_vars = {}
+        self.z_vars = {}
+
+    def optimize(self, r=1):
+        self.I = range(1, self.get_num_groups() + 1)
+        self.J = range(1, self.task_graph_handler.num_tasks + 1)
+        self.V = [range(1, t.num_versions + 1) for t in self.task_graph_handler.tasks]
+        self.F = self.task_graph_handler.quality_list
+
+        max_makespan = self.get_max_makespan(self.task_graph_handler.total_workload) * self.max_makespan_eff
+
+        self.x_vars = {
+            (i, j, (f_in, v, f_out), k): self.opt_model.addVar(vtype=grb.GRB.BINARY,
+                                                               name="x_{0}_{1}_{2}_{3}".format(i, j, (f_in, v, f_out),
+                                                                                               k))
+            for i in self.I for j in self.J for v in self.V[j - 1] for f_in in self.F for f_out in self.F for k in
+            self.K}
+
+        # z_c = 1 iff node u must be active, i.e. if at least one task is mapped to node u
+        self.z_vars = {(c): self.opt_model.addVar(vtype=grb.GRB.BINARY, name="z_{0}".format(c)) for c in
+                       range(1, self.get_num_cores() + 1)}
+
+        # TODO: edit paper
+        for j in self.J:
+            for v in self.V[j - 1]:
+                for f_in in self.F:
+                    for f_out in self.F:
+                        if self.task_graph_handler.tasks[j - 1].get_workload(v, f_in, f_out) == -1:
+                            self.opt_model.addConstr(
+                                lhs=grb.quicksum(
+                                    self.x_vars[i, j, (f_in, v, f_out), k] for i in self.I for k in self.K
+                                ),
+                                sense=grb.GRB.EQUAL,
+                                rhs=0,
+                                name="constraint_task_{0}_unavailable_qualities".format(j)
+                            )
+
+        for j in self.J:
+            self.opt_model.addConstr(
+                lhs=grb.quicksum(
+                    self.x_vars[i, j, (f_in, v, f_out), k] for i in self.I for v in self.V[j - 1] for f_in in self.F for
+                    f_out in self.F for k in self.K),
+                sense=grb.GRB.EQUAL,
+                rhs=1,
+                name="constraint_task_{0}_mapped".format(j)
+            )
+
+        for c in range(1, self.get_num_cores() + 1):
+            self.opt_model.addConstr(
+                lhs=grb.quicksum(
+                    self.x_vars[i, j, (f_in, v, f_out), k] * self.get_task_runtime(self.task_graph_handler.tasks[j - 1],
+                                                                                   i, v, f_in, f_out, k) for i in
+                    self.get_groups(c) for j
+                    in self.J for v in self.V[j - 1] for f_in in self.F for f_out in self.F for k in self.K
+                ),
+                sense=grb.GRB.LESS_EQUAL,
+                rhs=r * max_makespan,
+                name="constraint_core_{0}_not_overload".format(c)
+            )
+        for e in self.task_graph_handler.edges:
+            for f in self.F:
+                self.opt_model.addConstr(
+                    lhs=grb.quicksum(
+                        self.x_vars[i, e.edge_src, (f_in, v, f), k] for i in self.I for v in self.V[e.edge_src - 1] for
+                        f_in in self.F for k in self.K),
+                    sense=grb.GRB.EQUAL,
+                    rhs=grb.quicksum(
+                        self.x_vars[iprime, e.edge_dest, (f, vprime, f_outprime), kprime] for iprime in self.I for
+                        vprime in self.V[e.edge_dest - 1] for f_outprime in self.F for kprime in self.K),
+                    name="constraint_task_{0}_generate_required_format_for_task_{1}".format(e.edge_src, e.edge_dest)
+                )
+
+        for sink_task in self.task_graph_handler.get_sink_tasks():
+            self.opt_model.addConstr(
+                lhs=grb.quicksum(
+                    self.task_graph_handler.tasks[sink_task - 1].get_quality_value(f_out) * self.x_vars[
+                        i, sink_task, (f_in, v, f_out), k] for i in self.I for v in
+                    self.V[sink_task - 1] for f_in in self.F for f_out in self.F for k in self.K
+                ),
+                sense=grb.GRB.GREATER_EQUAL,
+                rhs=self.min_quality,
+                name="constraint_minimum_quality"
+            )
+
+            #TODO: Think about it:
+
+            # self.opt_model.addConstr(
+            #     lhs=grb.quicksum(
+            #         self.x_vars[i, sink_task, v, f, k] for i in self.I for v in self.V[sink_task - 1] for f in self.F
+            #         for k in self.K
+            #     ),
+            #     sense=grb.GRB.EQUAL,
+            #     rhs=0
+            # )
+
+        for c in range(1, self.get_num_cores() + 1):
+            for i in self.get_groups(c):
+                for j in self.J:
+                    for v in self.V[j - 1]:
+                        for f_in in self.F:
+                            for f_out in self.F:
+                                for k in self.K:
+                                    self.opt_model.addConstr(
+                                        lhs=self.z_vars[c],
+                                        sense=grb.GRB.GREATER_EQUAL,
+                                        rhs=self.x_vars[i, j, (f_in, v, f_out), k]
+                                    )
+
+            self.opt_model.addConstr(
+                lhs=self.z_vars[c],
+                sense=grb.GRB.LESS_EQUAL,
+                rhs=grb.quicksum(
+                    self.x_vars[i, j, (f_in, v, f_out), k] for i in self.get_groups(c) for j in self.J for v in
+                    self.V[j - 1] for f_in in self.F for f_out in self.F for k in self.K
+                )
+            )
+
+        # Objective function: energy
+
+        objective = grb.quicksum(
+            self.x_vars[i, j, (f_in, v, f_out), k] * self.get_execution_energy(self.task_graph_handler.tasks[j - 1], i,
+                                                                               v, f_in, f_out, k) for i in self.I for j
+            in self.J for v in self.V[j - 1] for f_in in self.F for f_out in self.F for k in self.K
+        ) + grb.quicksum(
+            self.z_vars[c] * self.get_base_power() * max_makespan for c in range(1, self.get_num_cores() + 1))
+
+        self.opt_model.ModelSense = grb.GRB.MINIMIZE
+        self.opt_model.setObjective(objective)
+        start_time = time.perf_counter()
+        self.opt_model.optimize()
+        end_time = time.perf_counter()
+
+        optimization_time = end_time - start_time
+        status = OPT_STATUS.INFEASIBLE
+        if self.opt_model.status == 9:
+            status = OPT_STATUS.TIMEOUT
+        elif self.opt_model.SolCount > 0 and status != OPT_STATUS.TIMEOUT:
+            status = OPT_STATUS.FEASIBLE
+
+        return {
+            "status": status,
+            "opt_time": optimization_time
+        }
+
+    def get_results(self, status):
+        energy_df = pd.DataFrame(columns=["core_id", "execution", "idle", "base", "total"])
+        time_df = pd.DataFrame()
+        mapping_df = pd.DataFrame()
+        z_df = pd.DataFrame()
+
+        if self.opt_model.SolCount > 0:
+            if status == OPT_STATUS.TIMEOUT:
+                # TODO: Check the solution is feasible
+                pass
+            status = OPT_STATUS.FEASIBLE
+            x_df = pd.DataFrame.from_dict(self.x_vars, orient="index", columns=["variable_object"])
+            x_df.index = pd.MultiIndex.from_tuples(x_df.index, names=["group", "task", "vq", "frequency"])
+            x_df.reset_index(inplace=True)
+            x_df["solution_value"] = x_df["variable_object"].apply(lambda item: item.X)
+            x_df.drop(columns=["variable_object"], inplace=True)
+            x_df.sort_values(by=["task"], inplace=True)
+            x_df[['input_quality', 'version', 'output_quality']] = pd.DataFrame(x_df['vq'].tolist(), index=x_df.index)
+            x_df = x_df.drop(columns=['vq'])
+            mapping_df = x_df[x_df.solution_value > 0.5]
+
+            z_df = pd.DataFrame.from_dict(self.z_vars, orient="index", columns=["variable_object"])
+            z_df = z_df.reset_index(names="core")
+            z_df["solution_value"] = z_df["variable_object"].apply(lambda item: item.X)
+            z_df.drop(columns=["variable_object"], inplace=True)
+            z_df.sort_values(by=["core"], inplace=True)
+
+            tc = {}
+            for c in range(1, self.get_num_cores() + 1):
+                tc[c] = 0
+                for i in self.get_groups(c):
+                    for idx in range(len(mapping_df[mapping_df.group == i])):
+                        row = mapping_df[mapping_df.group == i].iloc[idx]
+                        tc[c] += self.get_task_runtime(self.task_graph_handler.tasks[int(row.task) - 1], i,
+                                                       int(row.version), int(row.input_quality),
+                                                       int(row.output_quality), int(row.frequency))
+
+            time_df = pd.DataFrame(tc.items(), columns=["core_id", "time"])
+
+            makespan = time_df['time'].max()
+            print(makespan)
+
+            for c in range(1, self.get_num_cores() + 1):
+                energy = 0
+                for i in self.get_groups(c):
+                    for idx in range(len(mapping_df[mapping_df.group == i])):
+                        row = mapping_df[mapping_df.group == i].iloc[idx]
+                        energy += self.get_execution_energy(self.task_graph_handler.tasks[int(row.task) - 1], i,
+                                                            int(row.version), int(row.input_quality),
+                                                            int(row.output_quality), int(row.frequency))
+                core_energy = pd.DataFrame(
+                    {"core_id": [c], "execution": [energy], "idle": [0.0], "base": [0.0], "total": [energy]})
+
+                dfs_to_concat = [df for df in [energy_df, core_energy] if not df.empty and not df.isna().all().all()]
+                energy_df = pd.concat(dfs_to_concat, ignore_index=True)
+
+            execution_energy_sum = energy_df['execution'].sum()
+
+            max_makespan = self.get_max_makespan(self.task_graph_handler.total_workload)
+            total_energy = execution_energy_sum
+            for c in range(1, self.get_num_cores() + 1):
+                total_energy += z_df[z_df.core == c].iloc[0].solution_value * max_makespan * self.resources[
+                    "base_power"]
+
+            system_energy = pd.DataFrame({
+                "core_id": ['system'],
+                "execution": [execution_energy_sum],
+                "idle": [(max_makespan - makespan) * self.resources["idle_power"]],
+                "base": [makespan * self.resources["base_power"]],
+                "total": total_energy
+            })
+
+            energy_df = pd.concat([energy_df, system_energy], ignore_index=True)
+
+        return {
+            "status": status,
+            "energy": energy_df,
+            "time": time_df,
+            "mapping": mapping_df,
+            "core_status": z_df
+        }
