@@ -32,12 +32,6 @@ resources = {
     # Intel Xeon E5-1620 v3
     "base_power": 8.3457,
 
-    "execution_time_multipliers": {
-        "MEMORY": 0.0807,
-        "BRANCH": 0.0478,
-        "FMULT": 1.3447,
-        "SIMD": 0.1752
-    },
     # "frequencies": [0.8, 0.9, 1.1, 1.2, 1.3, 1.5, 1.6, 1.7, 1.9, 2.0, 2.1, 2.3, 2.4, 2.5, 2.7, 2.8],
 
     # Intel Xeon E5-1620 v3

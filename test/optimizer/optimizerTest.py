@@ -12,13 +12,7 @@ class OptimizerTest(unittest.TestCase):
             "frequencies": [1.2, 2.4],
             "powers": {
                 "MEMORY": [1.5, 2.5]
-            },
-            "execution_time_multipliers": {
-                "MEMORY": 0.0807,
-                "BRANCH": 0.0478,
-                "FMULT": 1.3447,
-                "SIMD": 0.1752
-            },
+            }
         }
         self.task_graph_handler = TaskGraphHandler("../data/Simple_SDE.graphml", [1, 2])
         self.optimizer = Optimizer(resources, self.task_graph_handler, -1, 1)
@@ -77,17 +71,17 @@ class OptimizerTest(unittest.TestCase):
 
     def test_get_task_runtime(self):
         time = self.optimizer.get_task_runtime(self.task_graph_handler.tasks[0], 4, 1, 1, 1, 1)
-        self.assertEqual(time, 0.1345)
+        self.assertEqual(time, 1.6666666666666667)
 
         time = self.optimizer.get_task_runtime(self.task_graph_handler.tasks[2], 1, 1, 1, 1, 1)
-        self.assertEqual(time, 1.1205884629802280792504441599515)
+        self.assertEqual(time, 0.8333371480480614)
 
         time = self.optimizer.get_task_runtime(self.task_graph_handler.tasks[0], 1, 1, 1, 1, 1)
-        self.assertEqual(time, 33625)
+        self.assertEqual(time, 416666.6666666667)
 
     def test_get_execution_energy(self):
         energy = self.optimizer.get_execution_energy(self.task_graph_handler.tasks[0], 4, 1, 1, 1, 1)
-        self.assertEqual(energy, 0.20175)
+        self.assertEqual(energy, 2.5)
 
     def get_max_makespan(self, total_workload):
         max_makespan = self.optimizer.get_max_makespan(240)

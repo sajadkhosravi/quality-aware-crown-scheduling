@@ -106,7 +106,7 @@ class ILPOptimizer(Optimizer):
                 name="constraint_minimum_quality"
             )
 
-            #TODO: Think about it:
+            # TODO: Think about it:
 
             # self.opt_model.addConstr(
             #     lhs=grb.quicksum(
@@ -233,7 +233,7 @@ class ILPOptimizer(Optimizer):
             system_energy = pd.DataFrame({
                 "core_id": ['system'],
                 "execution": [execution_energy_sum],
-                "idle": [(max_makespan - makespan) * self.resources["idle_power"]],
+                "idle": 0.0,  # [(max_makespan - makespan) * self.resources["idle_power"]],
                 "base": [makespan * self.resources["base_power"]],
                 "total": total_energy
             })

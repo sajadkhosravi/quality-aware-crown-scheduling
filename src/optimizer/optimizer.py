@@ -50,8 +50,7 @@ class Optimizer:
     def get_task_runtime(self, task, core_group, version, input_quality, output_quality, freq_lvl):
         freq = self.resources["frequencies"][freq_lvl - 1]
         procs_alloc = self.get_group_width(core_group)
-        return (task.get_workload(version, input_quality, output_quality) *
-                self.resources["execution_time_multipliers"][task.task_type]) / (
+        return task.get_workload(version, input_quality, output_quality) / (
                 freq * procs_alloc * self.get_par_eff(
             task.get_max_width(version, input_quality, output_quality), procs_alloc))
 
