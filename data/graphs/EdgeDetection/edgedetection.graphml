@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<graphml xmlns="http://graphml.graphdrawing.org/xmlns"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://graphml.graphdrawing.org/xmlns
+         http://graphml.graphdrawing.org/xmlns/1.0/graphml.xsd">
+<!-- Created by igraph -->
+  <key id="g_name" for="graph" attr.name="name" attr.type="string"/>
+  <key id="g_label" for="graph" attr.name="label" attr.type="string"/>
+  <key id="g_deadline" for="graph" attr.name="deadline" attr.type="string"/>
+  <key id="v_name" for="node" attr.name="name" attr.type="string"/>
+  <key id="v_module" for="node" attr.name="module" attr.type="string"/>
+  <key id="v_workload" for="node" attr.name="workload" attr.type="double"/>
+  <key id="v_max_width" for="node" attr.name="max_width" attr.type="int"/>
+  <key id="v_efficiency" for="node" attr.name="efficiency" attr.type="string"/>
+  <graph id="G" edgedefault="directed">
+<data key="g_name">edgedetection</data>
+<data key="g_label">EDGEDETECTION</data>
+    <data key="g_deadline"></data>
+    <node id="n0">
+      <data key="v_name">READIMAGE</data>
+      <data key="v_module">dummy</data>
+      <data key="v_workload">112.243</data>
+      <data key="v_max_width">1</data>
+      <data key="v_efficiency"></data>
+    </node>
+    <node id="n1">
+      <data key="v_name">ENHANCECONTRAST</data>
+      <data key="v_module">dummy</data>
+      <data key="v_workload">35.271</data>
+      <data key="v_workload_alt">3.881</data>
+      <data key="v_max_width">4</data>
+      <data key="v_max_width_alt">1</data>
+      <data key="v_efficiency"></data>
+    </node>
+    <node id="n2">
+      <data key="v_name">VSOBEL</data>
+      <data key="v_module">dummy</data>
+      <data key="v_workload">50.109</data>
+      <data key="v_max_width">4</data>
+      <data key="v_efficiency"></data>
+    </node>
+    <node id="n3">
+      <data key="v_name">HSOBEL</data>
+      <data key="v_module">dummy</data>
+      <data key="v_workload">47.745</data>
+      <data key="v_max_width">4</data>
+      <data key="v_efficiency"></data>
+    </node>
+    <node id="n4">
+      <data key="v_name">COMBINEIMAGES</data>
+      <data key="v_module">dummy</data>
+      <data key="v_workload">23.329</data>
+      <data key="v_max_width">4</data>
+      <data key="v_efficiency"></data>
+    </node>
+    <node id="n5">
+      <data key="v_name">WRITEIMAGE</data>
+      <data key="v_module">dummy</data>
+      <data key="v_workload">123.539</data>
+      <data key="v_max_width">1</data>
+      <data key="v_efficiency"></data>
+    </node>
+    <edge id="e0_1" source="n0" target="n1">
+    </edge>
+    <edge id="e1_2" source="n1" target="n2">
+    </edge>
+    <edge id="e1_3" source="n1" target="n3">
+    </edge>
+    <edge id="e2_4" source="n2" target="n4">
+    </edge>
+    <edge id="e3_4" source="n3" target="n4">
+    </edge>
+    <edge id="e4_5" source="n4" target="n5">
+    </edge>
+  </graph>
+</graphml>

@@ -9,34 +9,33 @@
   <key id="v_versions" for="node" attr.name="versions" attr.type="double"/>
   <key id="v_workload_list" for="node" attr.name="workload_list" attr.type="string"/>
   <key id="v_max_width_list" for="node" attr.name="max_width_list" attr.type="string"/>
-  <key id="e_data_transfer" for="edge" attr.name="data_transfer" attr.type="double"/>
   <graph id="G" edgedefault="directed">
     <node id="n0">
       <data key="v_task_type">MEMORY</data>
       <data key="v_task_name">read1</data>
       <data key="v_versions">1</data>
-      <data key="v_workload_list">2,-1,-1,-1</data>
+      <data key="v_workload_list">-1,-1,-1,2</data>
       <data key="v_max_width_list">1,1,1,1</data>
     </node>
     <node id="n1">
       <data key="v_task_type">MEMORY</data>
       <data key="v_task_name">read2</data>
       <data key="v_versions">1</data>
-      <data key="v_workload_list">2,-1,-1,-1</data>
+      <data key="v_workload_list">-1,-1,-1,2</data>
       <data key="v_max_width_list">2,-1,-1,-1</data>
     </node>
     <node id="n2">
       <data key="v_task_type">FMULT</data>
       <data key="v_task_name">grayscale1</data>
       <data key="v_versions">2</data>
-      <data key="v_workload_list">4,2,-1,2,2,1,-1,1</data>
+      <data key="v_workload_list">2,-1,2,4,1,-1,1,2</data>
       <data key="v_max_width_list">1024,1024,1024,1024,1024,1024,1024,1024</data>
     </node>
     <node id="n3">
       <data key="v_task_type">FMULT</data>
       <data key="v_task_name">grayscale2</data>
       <data key="v_versions">2</data>
-      <data key="v_workload_list">4,2,-1,2,2,1,-1,1</data>
+      <data key="v_workload_list">2,-1,2,4,1,-1,1,2</data>
       <data key="v_max_width_list">1024,1024,1024,1024,1024,1024,1024,1024</data>
     </node>
     <node id="n4">
@@ -68,25 +67,18 @@
       <data key="v_max_width_list">1,1,1,1</data>
     </node>
     <edge source="n0" target="n2">
-      <data key="e_data_transfer">18.6624</data>
     </edge>
     <edge source="n1" target="n3">
-      <data key="e_data_transfer">18.6624</data>
     </edge>
     <edge source="n2" target="n4">
-      <data key="e_data_transfer">6.2208</data>
     </edge>
     <edge source="n3" target="n5">
-      <data key="e_data_transfer">6.2208</data>
     </edge>
     <edge source="n4" target="n6">
-      <data key="e_data_transfer">6.2208</data>
     </edge>
     <edge source="n5" target="n6">
-      <data key="e_data_transfer">6.2208</data>
     </edge>
     <edge source="n6" target="n7">
-      <data key="e_data_transfer">18.6624</data>
     </edge>
   </graph>
 </graphml>
