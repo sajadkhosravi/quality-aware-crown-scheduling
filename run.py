@@ -9,7 +9,10 @@ DEADLINES = {
 APPLICATIONS = {
     "EdgeDetection": {
         "data_path": "./data/graphs/EdgeDetection",
-        "input_file_names": ["TS_edge_detection_4_qualities"],
+        "input_file_names": [
+            # "TS_edge_detection_4_qualities",
+            "TS_edge_detection_4_qualities_2_rep"
+        ],
         "output_path": "./output"
     }
 }
