@@ -8,10 +8,12 @@ DEADLINES = {
 
 APPLICATIONS = {
     "EdgeDetection": {
-        "data_path": "./data/graphs/EdgeDetection",
+        "data_path": "./data/graphs/EdgeDetection/Rescaling",
         "input_file_names": [
-            # "TS_edge_detection_4_qualities",
-            "TS_edge_detection_4_qualities_2_rep"
+            "TS_edge_detection_4_qualities",
+            "TS_edge_detection_4_qualities_2_rep",
+            "TS_edge_detection_4_qualities_4_rep",
+            "TS_edge_detection_4_qualities_8_rep.graphml"
         ],
         "output_path": "./output"
     }
