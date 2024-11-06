@@ -13,7 +13,7 @@ APPLICATIONS = {
             "TS_edge_detection_4_qualities",
             "TS_edge_detection_4_qualities_2_rep",
             "TS_edge_detection_4_qualities_4_rep",
-            "TS_edge_detection_4_qualities_8_rep.graphml"
+            "TS_edge_detection_4_qualities_8_rep"
         ],
         "output_path": "./output"
     }
