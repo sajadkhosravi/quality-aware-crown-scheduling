@@ -10,7 +10,7 @@ DEADLINES = {
 APPLICATIONS = {
     "EdgeDetection": {
         "type": "REAL",
-        "data_path": "./data/graphs/EdgeDetection/Rescaling",
+        "data_path": "./data/graphs/Quality4/EdgeDetection/Rescaling",
         "input_file_names": [
             "TS_edge_detection_4_qualities_1_rep",
             "TS_edge_detection_4_qualities_2_rep",
@@ -22,38 +22,92 @@ APPLICATIONS = {
     },
     "ChainOfTaskGraphs_10Q": {
         "type": "RANDOM",
-        "data_path": "./data/graphs/ChainOfTaskGraphs/Quality10",
+        "data_path": "./data/graphs/Quality10/ChainOfTaskGraphs",
         "sizes": ["medium"],
-        "instances": 20,
+        "instances": 50,
         "input_file_name_patten": "graph_ts{ID}_{SIZE}_task_sets",
         "output_path": "./output/Quality10/ChainOfTaskGraphs",
         "num_qualities": 10
     },
     "ChainOfTaskGraphs_4Q": {
         "type": "RANDOM",
-        "data_path": "./data/graphs/ChainOfTaskGraphs/Quality4",
+        "data_path": "./data/graphs/Quality4/ChainOfTaskGraphs",
         "sizes": ["medium"],
-        "instances": 20,
+        "instances": 50,
         "input_file_name_patten": "graph_ts{ID}_{SIZE}_task_sets",
         "output_path": "./output/Quality4/ChainOfTaskGraphs",
         "num_qualities": 4
     },
     "IndependentTaskGraphs_10Q": {
         "type": "RANDOM",
-        "data_path": "./data/graphs/IndependentTaskGraphs/Quality10",
+        "data_path": "./data/graphs/Quality10/IndependentTaskGraphs",
         "sizes": ["medium"],
-        "instances": 20,
+        "instances": 50,
         "input_file_name_patten": "graph_ts{ID}_{SIZE}_task_sets",
         "output_path": "./output/Quality10/IndependentTaskGraphs",
         "num_qualities": 10
     },
     "IndependentTaskGraphs_4Q": {
         "type": "RANDOM",
-        "data_path": "./data/graphs/IndependentTaskGraphs/Quality10",
+        "data_path": "./data/graphs/Quality4/IndependentTaskGraphs",
         "sizes": ["medium"],
-        "instances": 20,
+        "instances": 50,
         "input_file_name_patten": "graph_ts{ID}_{SIZE}_task_sets",
         "output_path": "./output/Quality4/IndependentTaskGraphs",
+        "num_qualities": 4
+    },
+    "RANDOM_DAG_LARGE_10Q": {
+        "type": "RANDOM",
+        "data_path": "./data/graphs/Quality10/RandomDAGs/LargeGraphs",
+        "sizes": ["large"],
+        "instances": 50,
+        "input_file_name_patten": "graph_ts{ID}_{SIZE}_task_sets",
+        "output_path": "./output/Quality10/RandomDAGs/LargeGraphs",
+        "num_qualities": 10
+    },
+    "RANDOM_DAG_LARGE_4Q": {
+        "type": "RANDOM",
+        "data_path": "./data/graphs/Quality4/RandomDAGs/LargeGraphs",
+        "sizes": ["large"],
+        "instances": 50,
+        "input_file_name_patten": "graph_ts{ID}_{SIZE}_task_sets",
+        "output_path": "./output/Quality4/RandomDAGs/LargeGraphs",
+        "num_qualities": 4
+    },
+    "RANDOM_DAG_MEDIUM_10Q": {
+        "type": "RANDOM",
+        "data_path": "./data/graphs/Quality10/RandomDAGs/MediumGraphs",
+        "sizes": ["medium"],
+        "instances": 50,
+        "input_file_name_patten": "graph_ts{ID}_{SIZE}_task_sets",
+        "output_path": "./output/Quality10/RandomDAGs/MediumGraphs",
+        "num_qualities": 10
+    },
+    "RANDOM_DAG_MEDIUM_4Q": {
+        "type": "RANDOM",
+        "data_path": "./data/graphs/Quality4/RandomDAGs/MediumGraphs",
+        "sizes": ["medium"],
+        "instances": 50,
+        "input_file_name_patten": "graph_ts{ID}_{SIZE}_task_sets",
+        "output_path": "./output/Quality4/RandomDAGs/MediumGraphs",
+        "num_qualities": 4
+    },
+    "RANDOM_DAG_SMALL_10Q": {
+        "type": "RANDOM",
+        "data_path": "./data/graphs/Quality10/RandomDAGs/SmallGraphs",
+        "sizes": ["small"],
+        "instances": 50,
+        "input_file_name_patten": "graph_ts{ID}_{SIZE}_task_sets",
+        "output_path": "./output/Quality10/RandomDAGs/SmallGraphs",
+        "num_qualities": 10
+    },
+    "RANDOM_DAG_SMALL_4Q": {
+        "type": "RANDOM",
+        "data_path": "./data/graphs/Quality4/RandomDAGs/SmallGraphs",
+        "sizes": ["small"],
+        "instances": 50,
+        "input_file_name_patten": "graph_ts{ID}_{SIZE}_task_sets",
+        "output_path": "./output/Quality4/RandomDAGs/SmallGraphs",
         "num_qualities": 4
     }
 }
