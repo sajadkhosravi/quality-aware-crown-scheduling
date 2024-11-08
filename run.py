@@ -53,7 +53,7 @@ APPLICATIONS = {
         "sizes": ["medium"],
         "instances": 20,
         "input_file_name_patten": "graph_ts{ID}_{SIZE}_task_sets",
-        "output_path": "./output/Quality10/IndependentTaskGraphs",
+        "output_path": "./output/Quality4/IndependentTaskGraphs",
         "num_qualities": 4
     }
 }
