@@ -10,7 +10,7 @@ DEADLINES = {
 APPLICATIONS = {
     "EdgeDetection": {
         "type": "REAL",
-        "data_path": "./data/graphs/Quality4/EdgeDetection/Rescaling",
+        "data_path": "./data/graphs/Quality4/EdgeDetection",
         "input_file_names": [
             "TS_edge_detection_4_qualities_1_rep",
             "TS_edge_detection_4_qualities_2_rep",
