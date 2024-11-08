@@ -1,4 +1,5 @@
 import subprocess
+import os
 
 DEADLINES = {
     "Loose": 2,
@@ -8,39 +9,91 @@ DEADLINES = {
 
 APPLICATIONS = {
     "EdgeDetection": {
+        "type": "REAL",
         "data_path": "./data/graphs/EdgeDetection/Rescaling",
         "input_file_names": [
-            "TS_edge_detection_4_qualities",
+            "TS_edge_detection_4_qualities_1_rep",
             "TS_edge_detection_4_qualities_2_rep",
             "TS_edge_detection_4_qualities_4_rep",
             "TS_edge_detection_4_qualities_8_rep"
         ],
-        "output_path": "./output"
+        "output_path": "./output/Quality4",
+        "num_qualities": 4
+    },
+    "ChainOfTaskGraphs_10Q": {
+        "type": "RANDOM",
+        "data_path": "./data/graphs/ChainOfTaskGraphs/Quality10",
+        "sizes": ["medium"],
+        "instances": 20,
+        "input_file_name_patten": "graph_ts{ID}_{SIZE}_task_sets",
+        "output_path": "./output/Quality10/ChainOfTaskGraphs",
+        "num_qualities": 10
+    },
+    "ChainOfTaskGraphs_4Q": {
+        "type": "RANDOM",
+        "data_path": "./data/graphs/ChainOfTaskGraphs/Quality4",
+        "sizes": ["medium"],
+        "instances": 20,
+        "input_file_name_patten": "graph_ts{ID}_{SIZE}_task_sets",
+        "output_path": "./output/Quality4/ChainOfTaskGraphs",
+        "num_qualities": 4
+    },
+    "IndependentTaskGraphs_10Q": {
+        "type": "RANDOM",
+        "data_path": "./data/graphs/IndependentTaskGraphs/Quality10",
+        "sizes": ["medium"],
+        "instances": 20,
+        "input_file_name_patten": "graph_ts{ID}_{SIZE}_task_sets",
+        "output_path": "./output/Quality10/IndependentTaskGraphs",
+        "num_qualities": 10
+    },
+    "IndependentTaskGraphs_4Q": {
+        "type": "RANDOM",
+        "data_path": "./data/graphs/IndependentTaskGraphs/Quality10",
+        "sizes": ["medium"],
+        "instances": 20,
+        "input_file_name_patten": "graph_ts{ID}_{SIZE}_task_sets",
+        "output_path": "./output/Quality10/IndependentTaskGraphs",
+        "num_qualities": 4
     }
 }
 
-METHODS = ["ILP", "ILP_ILP", "HEURISTIC_ILP"]
+# METHODS = ["ILP", "ILP_ILP", "HEURISTIC_ILP"]
+METHODS = ["ILP"]
 
 
-def optimization(method, deadline, input_file, data_path, output_path):
+def optimization(method, deadline, input_file, data_path, output_path, num_qualities):
     output_dir = output_path + "/" + input_file + "/" + deadline
+    try:
+        os.makedirs(output_dir)
+    except:
+        pass
+
     input_path = data_path + "/" + input_file + ".graphml"
     try:
-        # subprocess.run("mkdir " + output_dir, shell=True, check=True)
         command_template = "python ./src/main.py " + method + " " + input_path + " " + output_dir + " " + str(
-            DEADLINES[deadline])
-        # Execute the command using subprocess
+            num_qualities) + " " + str(DEADLINES[deadline])
         subprocess.run(command_template, shell=True, check=True)
     except subprocess.CalledProcessError as e:
         print(f"Error running command: {e}")
 
     print("Commands executed successfully.")
 
-
 if __name__ == '__main__':
     for application in APPLICATIONS:
         for deadline_idx in DEADLINES:
-            for input_file_name in APPLICATIONS[application]["input_file_names"]:
-                for m in METHODS:
-                    optimization(m, deadline_idx, input_file_name, APPLICATIONS[application]["data_path"],
-                                 APPLICATIONS[application]["output_path"])
+            if APPLICATIONS[application]["type"] == "REAL":
+                for input_file_name in APPLICATIONS[application]["input_file_names"]:
+                    for m in METHODS:
+                        optimization(m, deadline_idx, input_file_name, APPLICATIONS[application]["data_path"],
+                                     APPLICATIONS[application]["output_path"],
+                                     APPLICATIONS[application]["num_qualities"])
+
+            if APPLICATIONS[application]["type"] == "RANDOM":
+                for size in APPLICATIONS[application]["sizes"]:
+                    for i in range(APPLICATIONS[application]["instances"]):
+                        input_file_name = APPLICATIONS[application]["input_file_name_patten"].format(ID=i, SIZE=size)
+                        for m in METHODS:
+                            optimization(m, deadline_idx, input_file_name, APPLICATIONS[application]["data_path"],
+                                         APPLICATIONS[application]["output_path"],
+                                         APPLICATIONS[application]["num_qualities"])
