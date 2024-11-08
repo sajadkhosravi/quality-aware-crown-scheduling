@@ -167,11 +167,170 @@ class ILPOptimizer(Optimizer):
             "opt_time": optimization_time
         }
 
+    def optimize1(self, energy_budget, r=1):
+        self.I = range(1, self.get_num_groups() + 1)
+        self.J = range(1, self.task_graph_handler.num_tasks + 1)
+        self.V = [range(1, t.num_versions + 1) for t in self.task_graph_handler.tasks]
+        self.F = self.task_graph_handler.quality_list
+
+        max_makespan = self.get_max_makespan(self.task_graph_handler.total_workload) * self.max_makespan_eff
+
+        self.x_vars = {
+            (i, j, (f_in, v, f_out), k): self.opt_model.addVar(vtype=grb.GRB.BINARY,
+                                                               name="x_{0}_{1}_{2}_{3}".format(i, j, (f_in, v, f_out),
+                                                                                               k))
+            for i in self.I for j in self.J for v in self.V[j - 1] for f_in in self.F for f_out in self.F for k in
+            self.K}
+
+        # z_c = 1 iff node u must be active, i.e. if at least one task is mapped to node u
+        self.z_vars = {(c): self.opt_model.addVar(vtype=grb.GRB.BINARY, name="z_{0}".format(c)) for c in
+                       range(1, self.get_num_cores() + 1)}
+
+        # TODO: edit paper
+        for j in self.J:
+            for v in self.V[j - 1]:
+                for f_in in self.F:
+                    for f_out in self.F:
+                        if self.task_graph_handler.tasks[j - 1].get_workload(v, f_in, f_out) == -1:
+                            for i in self.I:
+                                for k in self.K:
+                                    self.opt_model.addConstr(
+                                        lhs=self.x_vars[i, j, (f_in, v, f_out), k],
+                                        sense=grb.GRB.EQUAL,
+                                        rhs=0,
+                                        name="constraint_task_{0}_unavailable_qualities".format(j)
+                                    )
+
+        for j in self.J:
+            self.opt_model.addConstr(
+                lhs=grb.quicksum(
+                    self.x_vars[i, j, (f_in, v, f_out), k] for i in self.I for v in self.V[j - 1] for f_in in self.F for
+                    f_out in self.F for k in self.K),
+                sense=grb.GRB.EQUAL,
+                rhs=1,
+                name="constraint_task_{0}_mapped".format(j)
+            )
+
+        for c in range(1, self.get_num_cores() + 1):
+            self.opt_model.addConstr(
+                lhs=grb.quicksum(
+                    self.x_vars[i, j, (f_in, v, f_out), k] * self.get_task_runtime(self.task_graph_handler.tasks[j - 1],
+                                                                                   i, v, f_in, f_out, k) for i in
+                    self.get_groups(c) for j in self.J for v in self.V[j - 1] for f_in in self.F for f_out in self.F for
+                    k in self.K
+                ),
+                sense=grb.GRB.LESS_EQUAL,
+                rhs=r * max_makespan,
+                name="constraint_core_{0}_not_overload".format(c)
+            )
+        for e in self.task_graph_handler.edges:
+            for fprime in self.F:
+                self.opt_model.addConstr(
+                    lhs=grb.quicksum(
+                        self.x_vars[i, e.src, (f_in, v, fprime), k] for i in self.I for v in self.V[e.src - 1] for
+                        f_in in self.F for k in self.K),
+                    sense=grb.GRB.EQUAL,
+                    rhs=grb.quicksum(
+                        self.x_vars[iprime, e.dest, (fprime, vprime, f_out), kprime] for iprime in self.I for
+                        vprime in self.V[e.dest - 1] for f_out in self.F for kprime in self.K),
+                    name="constraint_task_{0}_generate_required_format_for_task_{1}".format(e.src, e.dest)
+                )
+
+        for c in range(1, self.get_num_cores() + 1):
+            for i in self.get_groups(c):
+                for j in self.J:
+                    for v in self.V[j - 1]:
+                        for f_in in self.F:
+                            for f_out in self.F:
+                                for k in self.K:
+                                    self.opt_model.addConstr(
+                                        lhs=self.z_vars[c],
+                                        sense=grb.GRB.GREATER_EQUAL,
+                                        rhs=self.x_vars[i, j, (f_in, v, f_out), k]
+                                    )
+
+            self.opt_model.addConstr(
+                lhs=self.z_vars[c],
+                sense=grb.GRB.LESS_EQUAL,
+                rhs=grb.quicksum(
+                    self.x_vars[i, j, (f_in, v, f_out), k] for i in self.get_groups(c) for j in self.J for v in
+                    self.V[j - 1] for f_in in self.F for f_out in self.F for k in self.K
+                )
+            )
+
+        for sink_task in self.task_graph_handler.get_sink_tasks():
+            self.opt_model.addConstr(
+                lhs=grb.quicksum(
+                    self.task_graph_handler.tasks[sink_task - 1].get_quality_value(f_out) * self.x_vars[
+                        i, sink_task, (f_in, v, f_out), k] for i in self.I for v in
+                    self.V[sink_task - 1] for f_in in self.F for f_out in self.F for k in self.K
+                ),
+                sense=grb.GRB.GREATER_EQUAL,
+                rhs=self.min_quality,
+                name="constraint_minimum_quality"
+            )
+
+            for v in self.V[sink_task - 1]:
+                for f_in in self.F:
+                    for f_out_d in self.disabled_quality_list:
+                        for i in self.I:
+                            for k in self.K:
+                                self.opt_model.addConstr(
+                                    lhs=self.x_vars[i, sink_task, (f_in, v, f_out_d), k],
+                                    sense=grb.GRB.EQUAL,
+                                    rhs=0,
+                                    name="constraint_task_{0}_disabled_qualities".format(sink_task)
+                                )
+
+        self.opt_model.addConstr(
+            lhs=grb.quicksum(
+                self.x_vars[i, j, (f_in, v, f_out), k] * self.get_execution_energy(self.task_graph_handler.tasks[j - 1],
+                                                                                   i, v, f_in, f_out, k) for i in self.I
+                for j in self.J for v in self.V[j - 1] for f_in in self.F for f_out in self.F for k in
+                self.K) + grb.quicksum(
+                (self.z_vars[c] / self.get_num_cores()) * self.get_base_power() * max_makespan for c in
+                range(1, self.get_num_cores() + 1)),
+            sense=grb.GRB.LESS_EQUAL,
+            rhs=energy_budget
+        )
+        # Objective function: energy
+        # objective = grb.quicksum(
+        #     self.x_vars[i, j, (f_in, v, f_out), k] * self.get_execution_energy(self.task_graph_handler.tasks[j - 1], i,
+        #                                                                        v, f_in, f_out, k) for i in self.I for j
+        #     in self.J for v in self.V[j - 1] for f_in in self.F for f_out in self.F for k in self.K
+        # ) + grb.quicksum(
+        #     (self.z_vars[c] / self.get_num_cores()) * self.get_base_power() * max_makespan for c in
+        #     range(1, self.get_num_cores() + 1))
+        objective = grb.quicksum(
+            self.x_vars[i, sink, (f_in, v, f_out), k] * self.task_graph_handler.tasks[sink - 1].get_quality_value(f_out)
+            for sink in
+            self.task_graph_handler.get_sink_tasks() for i in self.I for v in self.V[sink - 1] for f_in in
+            self.F for f_out in self.F for k in self.K)
+
+        self.opt_model.ModelSense = grb.GRB.MAXIMIZE
+        self.opt_model.setObjective(objective)
+        start_time = time.perf_counter()
+        self.opt_model.optimize()
+        end_time = time.perf_counter()
+
+        optimization_time = end_time - start_time
+        status = OPT_STATUS.INFEASIBLE
+        if self.opt_model.status == 9:
+            status = OPT_STATUS.TIMEOUT
+        elif self.opt_model.SolCount > 0 and status != OPT_STATUS.TIMEOUT:
+            status = OPT_STATUS.FEASIBLE
+
+        return {
+            "status": status,
+            "opt_time": optimization_time
+        }
+
     def get_results(self, status):
         energy_df = pd.DataFrame(columns=["core_id", "execution", "idle", "base", "total"])
         time_df = pd.DataFrame()
         mapping_df = pd.DataFrame()
         z_df = pd.DataFrame()
+        sink_task_quality_df = pd.DataFrame()
 
         if self.opt_model.SolCount > 0:
             if status == OPT_STATUS.TIMEOUT:
@@ -187,6 +346,9 @@ class ILPOptimizer(Optimizer):
             x_df[['input_quality', 'version', 'output_quality']] = pd.DataFrame(x_df['vq'].tolist(), index=x_df.index)
             x_df = x_df.drop(columns=['vq'])
             mapping_df = x_df[x_df.solution_value > 0.5]
+
+            sink_task_quality_df = mapping_df.loc[x_df["task"].isin(self.task_graph_handler.get_sink_tasks())]
+
 
             z_df = pd.DataFrame.from_dict(self.z_vars, orient="index", columns=["variable_object"])
             z_df = z_df.reset_index(names="core")
@@ -228,8 +390,9 @@ class ILPOptimizer(Optimizer):
             max_makespan = self.get_max_makespan(self.task_graph_handler.total_workload)
             total_energy = execution_energy_sum
             for c in range(1, self.get_num_cores() + 1):
-                total_energy += (z_df[z_df.core == c].iloc[0].solution_value / self.get_num_cores()) * max_makespan * self.resources[
-                    "base_power"]
+                total_energy += (z_df[z_df.core == c].iloc[0].solution_value / self.get_num_cores()) * max_makespan * \
+                                self.resources[
+                                    "base_power"]
 
             system_energy = pd.DataFrame({
                 "core_id": ['system'],
@@ -246,5 +409,6 @@ class ILPOptimizer(Optimizer):
             "energy": energy_df,
             "time": time_df,
             "mapping": mapping_df,
-            "core_status": z_df
+            "core_status": z_df,
+            "sink_task_quality": sink_task_quality_df
         }
