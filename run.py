@@ -17,7 +17,7 @@ APPLICATIONS = {
             "TS_edge_detection_4_qualities_4_rep",
             "TS_edge_detection_4_qualities_8_rep"
         ],
-        "output_path": "./output/Quality4",
+        "output_path": "./output/Quality4/EdgeDetection",
         "num_qualities": 4
     },
     "ChainOfTaskGraphs_10Q": {
