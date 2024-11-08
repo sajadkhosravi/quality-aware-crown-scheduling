@@ -23,7 +23,7 @@ if __name__ == '__main__':
     max_makespan_eff = float(sys.argv[5])
 
     resolutions = resources["resolutions"][:int(available_quality)]
-    task_graph_handler = TaskGraphHandler(input_filename, resources["resolutions"])
+    task_graph_handler = TaskGraphHandler(input_filename, resolutions)
     outputHandler = CSVOutputHandler(output_path)
 
     num_energy_budgets = 10
