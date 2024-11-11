@@ -9,7 +9,7 @@ import pandas as pd
 import time
 
 
-class HeuristicILPOptimizer(Optimizer):
+class HQHeuristicILPOptimizer(Optimizer):
 
     def __init__(self, resources, task_graph_handler, disabled_quality_list, min_quality=-1, max_makespan_eff=1):
         super().__init__(resources, task_graph_handler, disabled_quality_list, min_quality, max_makespan_eff)
@@ -47,8 +47,8 @@ class HeuristicILPOptimizer(Optimizer):
 
         return available_fvf_list
 
-    def get_cheapest_available_fvf(self, available_fvf_df):
-        df = available_fvf_df[available_fvf_df["is_active"]].sort_values(by=['workload'], ascending=[True])
+    def get_highest_available_fvf(self, available_fvf_df):
+        df = available_fvf_df[available_fvf_df["is_active"]].sort_values(by=['f_out', 'workload'], ascending=[False, True])
         if len(df) == 0:
             return tuple([-1, -1, -1])
         row = df.iloc[0]
@@ -105,7 +105,7 @@ class HeuristicILPOptimizer(Optimizer):
             task_id = self.bfs_queue.get()
             is_finalized = False
             while not is_finalized:
-                selected_fvf_list[task_id - 1] = self.get_cheapest_available_fvf(available_fvf_list[task_id - 1])
+                selected_fvf_list[task_id - 1] = self.get_highest_available_fvf(available_fvf_list[task_id - 1])
                 available_fvf_list_copy = self.clone_available_fvf_list(available_fvf_list)
                 available_fvf_list_copy[task_id - 1] = available_fvf_list_copy[task_id - 1].loc[
                     (available_fvf_list_copy[task_id - 1]["f_in"] == selected_fvf_list[task_id - 1][0])
@@ -253,6 +253,7 @@ class HeuristicILPOptimizer(Optimizer):
         time_df = pd.DataFrame()
         mapping_df = pd.DataFrame()
         z_df = pd.DataFrame()
+        sink_task_quality_df = pd.DataFrame()
 
         if self.opt_model.SolCount > 0:
             if status == OPT_STATUS.TIMEOUT:
@@ -267,6 +268,8 @@ class HeuristicILPOptimizer(Optimizer):
             x_df.sort_values(by=["task"], inplace=True)
             x_df = pd.merge(x_df, self.y_df, on='task', how='outer')
             mapping_df = x_df[x_df.solution_value > 0.5]
+
+            sink_task_quality_df = mapping_df.loc[x_df["task"].isin(self.task_graph_handler.get_sink_tasks())]
 
             z_df = pd.DataFrame.from_dict(self.z_vars, orient="index", columns=["variable_object"])
             z_df = z_df.reset_index(names="core")
@@ -326,5 +329,6 @@ class HeuristicILPOptimizer(Optimizer):
             "energy": energy_df,
             "time": time_df,
             "mapping": mapping_df,
-            "core_status": z_df
+            "core_status": z_df,
+            "sink_task_quality": sink_task_quality_df
         }

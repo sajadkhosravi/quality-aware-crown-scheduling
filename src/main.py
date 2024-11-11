@@ -2,7 +2,8 @@ from data.resources import resources
 
 from src.optimizer.ILPOptimizer import ILPOptimizer
 from src.optimizer.ILPILPOptimizer import ILPILPOptimizer
-from src.optimizer.heuristicILPOptimizer import HeuristicILPOptimizer
+from src.optimizer.lqHeuristicILPOptimizer import LQHeuristicILPOptimizer
+from src.optimizer.hqHeuristicILPOptimizer import HQHeuristicILPOptimizer
 from src.modules.taskGraphHandler import TaskGraphHandler
 from src.modules.csvOutputHandler import CSVOutputHandler
 from src.modules.optimizerType import Type as OPT_TYPE
@@ -39,8 +40,13 @@ if __name__ == '__main__':
                                             disabled_quality_list=[f for f in range(1, q_min_idx)],
                                             max_makespan_eff=max_makespan_eff)
 
-            elif optimizer_type == OPT_TYPE.HEURISTIC_ILP.value:
-                optimizer = HeuristicILPOptimizer(resources=resources, task_graph_handler=task_graph_handler,
+            elif optimizer_type == OPT_TYPE.LQ_HEURISTIC_ILP.value:
+                optimizer = LQHeuristicILPOptimizer(resources=resources, task_graph_handler=task_graph_handler,
+                                                  disabled_quality_list=[f for f in range(1, q_min_idx)],
+                                                  max_makespan_eff=max_makespan_eff)
+
+            elif optimizer_type == OPT_TYPE.HQ_HEURISTIC_ILP.value:
+                optimizer = HQHeuristicILPOptimizer(resources=resources, task_graph_handler=task_graph_handler,
                                                   disabled_quality_list=[f for f in range(1, q_min_idx)],
                                                   max_makespan_eff=max_makespan_eff)
 
@@ -62,7 +68,7 @@ if __name__ == '__main__':
             energy_budget = total_power_budget * optimizer.get_max_makespan(
                 optimizer.task_graph_handler.total_workload) * optimizer.max_makespan_eff
 
-            opt_res = optimizer.optimize1(energy_budget)
+            opt_res = optimizer.optimize(energy_budget)
 
             result = optimizer.get_results(opt_res["status"])
 
