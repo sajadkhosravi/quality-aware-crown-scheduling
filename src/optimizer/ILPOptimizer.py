@@ -167,7 +167,7 @@ class ILPOptimizer(Optimizer):
     #         "opt_time": optimization_time
     #     }
 
-    def optimize(self, energy_budget, r=1):
+    def optimize(self, energy_budget, max_power, r=1):
         self.I = range(1, self.get_num_groups() + 1)
         self.J = range(1, self.task_graph_handler.num_tasks + 1)
         self.V = [range(1, t.num_versions + 1) for t in self.task_graph_handler.tasks]
@@ -301,11 +301,17 @@ class ILPOptimizer(Optimizer):
         # ) + grb.quicksum(
         #     (self.z_vars[c] / self.get_num_cores()) * self.get_base_power() * max_makespan for c in
         #     range(1, self.get_num_cores() + 1))
-        objective = grb.quicksum(
+        objective = (grb.quicksum(
             self.x_vars[i, sink, (f_in, v, f_out), k] * self.task_graph_handler.tasks[sink - 1].get_quality_value(f_out)
-            for sink in
-            self.task_graph_handler.get_sink_tasks() for i in self.I for v in self.V[sink - 1] for f_in in
-            self.F for f_out in self.F for k in self.K)
+            for sink in self.task_graph_handler.get_sink_tasks() for i in self.I for v in self.V[sink - 1] for f_in in
+            self.F for f_out in self.F for k in self.K) / self.task_graph_handler.tasks[0].get_quality_value(
+            len(self.F) - 1) * len(self.task_graph_handler.get_sink_tasks())) - ((grb.quicksum(
+            self.x_vars[i, j, (f_in, v, f_out), k] * self.get_execution_energy(self.task_graph_handler.tasks[j - 1],
+                                                                               i, v, f_in, f_out, k) for i in self.I
+            for j in self.J for v in self.V[j - 1] for f_in in self.F for f_out in self.F for k in
+            self.K) + grb.quicksum(
+            (self.z_vars[c] / self.get_num_cores()) * self.get_base_power() * max_makespan for c in
+            range(1, self.get_num_cores() + 1))) / (max_power * max_makespan))
 
         self.opt_model.ModelSense = grb.GRB.MAXIMIZE
         self.opt_model.setObjective(objective)
@@ -349,7 +355,6 @@ class ILPOptimizer(Optimizer):
 
             sink_task_quality_df = mapping_df.loc[x_df["task"].isin(self.task_graph_handler.get_sink_tasks())]
 
-
             z_df = pd.DataFrame.from_dict(self.z_vars, orient="index", columns=["variable_object"])
             z_df = z_df.reset_index(names="core")
             z_df["solution_value"] = z_df["variable_object"].apply(lambda item: item.X)
@@ -371,38 +376,37 @@ class ILPOptimizer(Optimizer):
             makespan = time_df['time'].max()
             print(makespan)
 
-            for c in range(1, self.get_num_cores() + 1):
-                energy = 0
-                for i in self.get_groups(c):
-                    for idx in range(len(mapping_df[mapping_df.group == i])):
-                        row = mapping_df[mapping_df.group == i].iloc[idx]
-                        energy += self.get_execution_energy(self.task_graph_handler.tasks[int(row.task) - 1], i,
-                                                            int(row.version), int(row.input_quality),
-                                                            int(row.output_quality), int(row.frequency))
-                core_energy = pd.DataFrame(
-                    {"core_id": [c], "execution": [energy], "idle": [0.0], "base": [0.0], "total": [energy]})
+            execution_energy_sum = 0
+            for i in self.I:
+                for idx in range(len(mapping_df[mapping_df.group == i])):
+                    row = mapping_df[mapping_df.group == i].iloc[idx]
+                    execution_energy_sum += self.get_execution_energy(self.task_graph_handler.tasks[int(row.task) - 1],
+                                                                      i,
+                                                                      int(row.version), int(row.input_quality),
+                                                                      int(row.output_quality), int(row.frequency))
+            # core_energy = pd.DataFrame(
+            #     {"core_id": [c], "execution": [energy], "idle": [0.0], "base": [0.0], "total": [energy]})
 
-                dfs_to_concat = [df for df in [energy_df, core_energy] if not df.empty and not df.isna().all().all()]
-                energy_df = pd.concat(dfs_to_concat, ignore_index=True)
+            # dfs_to_concat = [df for df in [energy_df, core_energy] if not df.empty and not df.isna().all().all()]
+            # energy_df = pd.concat(dfs_to_concat, ignore_index=True)
 
-            execution_energy_sum = energy_df['execution'].sum()
+            # execution_energy_sum = energy_df['execution'].sum()
 
             max_makespan = self.get_max_makespan(self.task_graph_handler.total_workload)
             total_energy = execution_energy_sum
             for c in range(1, self.get_num_cores() + 1):
-                total_energy += (z_df[z_df.core == c].iloc[0].solution_value / self.get_num_cores()) * max_makespan * \
-                                self.resources[
-                                    "base_power"]
+                total_energy += (z_df[z_df.core == c].iloc[
+                                     0].solution_value / self.get_num_cores()) * self.get_base_power() * max_makespan
 
-            system_energy = pd.DataFrame({
-                "core_id": ['system'],
+            energy_df = pd.DataFrame({
+                # "core_id": ['system'],
                 "execution": [execution_energy_sum],
                 "idle": 0.0,  # [(max_makespan - makespan) * self.resources["idle_power"]],
                 "base": [makespan * self.resources["base_power"]],
                 "total": total_energy
             })
 
-            energy_df = pd.concat([energy_df, system_energy], ignore_index=True)
+            # energy_df = pd.concat([energy_df, system_energy], ignore_index=True)
 
         return {
             "status": status,

@@ -53,23 +53,24 @@ if __name__ == '__main__':
             else:
                 raise Exception("Optimizer Type is UNKNOWN!")
 
-            # min_base_power = optimizer.get_base_power()/resources["cores"]
+            min_base_power = optimizer.get_base_power()/resources["cores"]
 
             max_computation_power = max(value[-1] for value in resources["powers"].values()) * resources["cores"]
 
-            min_computation_power = min(value[0] for value in resources["powers"].values()) * resources["cores"]
+            # min_computation_power = min(value[0] for value in resources["powers"].values()) * resources["cores"]
+            min_computation_power = min(value[0] for value in resources["powers"].values())
 
 
             max_power = optimizer.get_base_power() + max_computation_power
-            # min_power = min_base_power + min_computation_power
-            min_power = optimizer.get_base_power() + min_computation_power
+            min_power = min_base_power + min_computation_power
+            # min_power = optimizer.get_base_power() + min_computation_power
 
-            total_power_budget = min_power + (((max_power - min_power)/num_energy_budgets) * budget_idx)
+            total_power_budget = min_power + (((max_power - min_power)/(2**num_energy_budgets)) * (2**budget_idx))
 
             energy_budget = total_power_budget * optimizer.get_max_makespan(
                 optimizer.task_graph_handler.total_workload) * optimizer.max_makespan_eff
 
-            opt_res = optimizer.optimize(energy_budget)
+            opt_res = optimizer.optimize(energy_budget, max_power, r=1)
 
             result = optimizer.get_results(opt_res["status"])
 

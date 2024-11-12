@@ -68,7 +68,7 @@ class Optimizer:
         upper_target = total_workload / (cores * self.resources["frequencies"][0])
         return (lower_bound + upper_target) / 2
 
-    def optimize(self, energy_budget, r=1):
+    def optimize(self, energy_budget, max_power, r=1):
         pass
 
     def get_results(self, status):

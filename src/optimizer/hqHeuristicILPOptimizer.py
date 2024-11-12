@@ -227,7 +227,7 @@ class HQHeuristicILPOptimizer(Optimizer):
             "opt_time": optimization_time
         }
 
-    def optimize(self, energy_budget, r=1):
+    def optimize(self, energy_budget, max_power, r=1):
         start_time_step_one = time.perf_counter()
         selected_fvf_list, status_step_one = self.optimize_step_one()
         end_time_step_one = time.perf_counter()
