@@ -87,3 +87,5 @@ if __name__ == '__main__':
             outputHandler.write(result["core_status"], file_name_template + "core_status.csv")
             outputHandler.write(result["sink_task_quality"], file_name_template + "sink_task_quality.csv")
             outputHandler.write(opt_res_df, file_name_template + "optimization.csv")
+            if optimizer_type == OPT_TYPE.HQ_HEURISTIC_ILP.value or optimizer_type == OPT_TYPE.LQ_HEURISTIC_ILP.value:
+                break

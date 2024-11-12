@@ -118,10 +118,10 @@ APPLICATIONS = {
     }
 }
 
-METHODS = ["ILP", "ILP_ILP", "LQ_HEURISTIC_ILP", "HQ_HEURISTIC_ILP"]
+METHODS = ["LQ_HEURISTIC_ILP", "HQ_HEURISTIC_ILP"]
 
 def optimization(method, deadline, input_file, data_path, output_path, num_qualities):
-    output_dir = output_path + "/" + input_file + "/" + deadline + "/" + method
+    output_dir = output_path + "/" + deadline + "/" + method + "/" + input_file
     try:
         os.makedirs(output_dir)
     except:
