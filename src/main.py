@@ -27,9 +27,9 @@ if __name__ == '__main__':
     task_graph_handler = TaskGraphHandler(input_filename, resolutions)
     outputHandler = CSVOutputHandler(output_path)
 
-    num_energy_budgets = 10
+    num_energy_budgets = 5
     for q_min_idx in [1]:  # range(1, len(resources["resolutions"]) + 1):
-        for budget_idx in range(num_energy_budgets):
+        for budget_idx in range(1, num_energy_budgets + 1):
             if optimizer_type == OPT_TYPE.ILP.value:
                 optimizer = ILPOptimizer(resources=resources, task_graph_handler=task_graph_handler,
                                          disabled_quality_list=[f for f in range(1, q_min_idx)],
@@ -53,17 +53,18 @@ if __name__ == '__main__':
             else:
                 raise Exception("Optimizer Type is UNKNOWN!")
 
-            min_base_power = optimizer.get_base_power()/resources["cores"]
+            # min_base_power = optimizer.get_base_power()/resources["cores"]
 
             max_computation_power = max(value[-1] for value in resources["powers"].values()) * resources["cores"]
 
-            min_computation_power = min(value[0] for value in resources["powers"].values())
+            min_computation_power = min(value[0] for value in resources["powers"].values()) * resources["cores"]
 
 
             max_power = optimizer.get_base_power() + max_computation_power
-            min_power = min_base_power + min_computation_power
+            # min_power = min_base_power + min_computation_power
+            min_power = optimizer.get_base_power() + min_computation_power
 
-            total_power_budget = min_power + ((max_power - min_power) * budget_idx)
+            total_power_budget = min_power + (((max_power - min_power)/num_energy_budgets) * budget_idx)
 
             energy_budget = total_power_budget * optimizer.get_max_makespan(
                 optimizer.task_graph_handler.total_workload) * optimizer.max_makespan_eff
