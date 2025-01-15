@@ -53,7 +53,7 @@ class Task:
 
     def get_quality_value(self, quality_index):
         # TODO: Implement based on the QoE
-        return math.log(self.qualities[quality_index - 1], 2) ** 2
+        return math.log(self.qualities[quality_index - 1], 2)
 
     def get_measured_par_eff(self, quality, procs_alloc):
         return self.parallel_eff_per_quality[quality - 1][int(procs_alloc) - 1]
