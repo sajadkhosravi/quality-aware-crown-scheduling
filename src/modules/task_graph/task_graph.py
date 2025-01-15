@@ -1,28 +1,28 @@
 import igraph
-from src.modules.task import Task
-from src.modules.edge import Edge
+from src.modules.task_graph.task import Task
+from src.modules.task_graph.edge import Edge
 
 
-class TaskGraphHandler:
+class TaskGraph:
 
-    def __init__(self, input_file_path, quality_list):
+    def __init__(self, input_file_path, qualities, parallel_eff):
         self.graph = igraph.load(input_file_path)
         self.tasks = []
         self.edges = []
         self.num_tasks = len(self.graph.vs)
-        self.quality_list = [f for f in range(1, len(quality_list) + 1)]
+        self.quality_list = [f for f in range(1, len(qualities) + 1)]
+        self.parallel_eff = parallel_eff
         self.total_workload = 0
         for i in range(len(self.graph.vs)):
-            task = Task(i + 1, self.graph.vs[i]["task_type"], self.graph.vs[i]["task_name"],
-                        self.graph.vs[i]["versions"],
-                        self.graph.vs[i]["workload_list"], self.graph.vs[i]["max_width_list"], self.quality_list
-                        )
+            task = Task(i + 1, self.graph.vs[i], qualities, parallel_eff[self.graph.vs[i]["task_type"]])
+            # self.total_workload += task.min_workload
             self.total_workload += task.avg_workload
+            # self.total_workload += task.max_workload
             self.tasks.append(task)
 
         for task in self.tasks:
-            task.in_degree = len(self.get_predecessors(task.task_id))
-            task.out_degree = len(self.get_predecessors(task.task_id))
+            task.in_degree = len(self.get_predecessors(task.id))
+            task.out_degree = len(self.get_predecessors(task.id))
 
         for i in range(len(self.graph.es)):
             source = self.graph.es[i].source + 1
