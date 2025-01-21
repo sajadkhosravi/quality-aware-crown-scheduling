@@ -73,5 +73,5 @@ class Optimizer:
     def optimize(self, energy_budget, max_power, r=1):
         pass
 
-    def get_results(self, status, opt_time):
+    def get_results(self, status, opt_time, energy_budget):
         pass

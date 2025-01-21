@@ -455,19 +455,6 @@ class ILPOptimizer(Optimizer):
                                                                                   self.node.get_group_width(
                                                                                       int(row.group)))
                 )
-            # for i in self.I:
-            #     for idx in range(len(mapping_df[mapping_df.group == i])):
-            #         row = mapping_df[mapping_df.group == i].iloc[idx]
-            #         execution_energy_sum += self.node.get_task_energy(
-            #             self.task_graph.tasks[int(row.task) - 1].get_workload(int(row.version),
-            #                                                                   int(row.input_quality),
-            #                                                                   int(row.output_quality)),
-            #             self.task_graph.tasks[int(row.task) - 1].type,
-            #             i,
-            #             int(row.frequency),
-            #             self.task_graph.tasks[int(row.task) - 1].get_measured_par_eff(int(row.output_quality),
-            #                                                                           self.node.get_group_width(i))
-            #         )
 
             max_makespan = self.node.get_max_makespan(self.task_graph.total_workload) * self.max_makespan_eff
             base_energy = 0
