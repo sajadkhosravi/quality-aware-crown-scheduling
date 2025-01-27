@@ -1,18 +1,17 @@
-from data.resources import resources
+from data.config import RESOURCES_CONFIG, ILP_CONFIG, TASK_GRAPH_CONFIG
 
-from src.optimizer.ILPOptimizer import ILPOptimizer
-from src.optimizer.ILPILPOptimizer import ILPILPOptimizer
-from src.optimizer.lqHeuristicILPOptimizer import LQHeuristicILPOptimizer
-from src.optimizer.hqHeuristicILPOptimizer import HQHeuristicILPOptimizer
-from src.modules.taskGraphHandler import TaskGraphHandler
-from src.modules.csvOutputHandler import CSVOutputHandler
-from src.modules.optimizerType import Type as OPT_TYPE
+from src.optimizer.ilp_optimizer import ILPOptimizer
+from src.optimizer.heuristic_ilp_optimizer import HeuristicILPOptimizer
+from src.modules.task_graph.task_graph import TaskGraph
+from src.modules.output_handler.csv_output_handler import CSVOutputHandler
+from src.modules.optimizer.optimizer_type import Type as OPT_TYPE
+from src.modules.resources.node import Node
 
 import sys
-import pandas as pd
+import os
 
 if __name__ == '__main__':
-    if len(sys.argv) < 6:
+    if len(sys.argv) < 5:
         print(
             "Please specify optimizer type, task set file (including path), path to output directory and max makespan eff!")
         sys.exit(1)
@@ -20,74 +19,58 @@ if __name__ == '__main__':
     optimizer_type = sys.argv[1]
     input_filename = sys.argv[2]
     output_path = sys.argv[3]
-    available_quality = sys.argv[4]
-    max_makespan_eff = float(sys.argv[5])
+    makespan_coefficient = sys.argv[4]
 
-    resolutions = resources["resolutions"][:int(available_quality)]
-    task_graph_handler = TaskGraphHandler(input_filename, resolutions)
+    resolutions = TASK_GRAPH_CONFIG["qualities"]
+    parallel_eff_per_resolution = TASK_GRAPH_CONFIG["parallel_eff_per_quality"]
+    task_graph = TaskGraph(input_filename, resolutions, parallel_eff_per_resolution)
     outputHandler = CSVOutputHandler(output_path)
 
     num_energy_budgets = 5
-    for q_min_idx in [1]:  # range(1, len(resources["resolutions"]) + 1):
+    # for q_min_idx in range(1, len(resolutions) + 1):
+    for q_min_idx in range(1, 2):
         for budget_idx in range(1, num_energy_budgets + 1):
+            node = Node(RESOURCES_CONFIG)
             if optimizer_type == OPT_TYPE.ILP.value:
-                optimizer = ILPOptimizer(resources=resources, task_graph_handler=task_graph_handler,
+                optimizer = ILPOptimizer(node=node,
+                                         task_graph=task_graph,
                                          disabled_quality_list=[f for f in range(1, q_min_idx)],
-                                         max_makespan_eff=max_makespan_eff)
+                                         timeout=ILP_CONFIG["OPTIMIZER_TIMEOUT"],
+                                         max_makespan_eff=TASK_GRAPH_CONFIG["makespan_coefficients"][
+                                             str(makespan_coefficient)])
 
-            elif optimizer_type == OPT_TYPE.ILP_ILP.value:
-                optimizer = ILPILPOptimizer(resources=resources, task_graph_handler=task_graph_handler,
-                                            disabled_quality_list=[f for f in range(1, q_min_idx)],
-                                            max_makespan_eff=max_makespan_eff)
-
-            elif optimizer_type == OPT_TYPE.LQ_HEURISTIC_ILP.value:
-                optimizer = LQHeuristicILPOptimizer(resources=resources, task_graph_handler=task_graph_handler,
+            elif optimizer_type == OPT_TYPE.HQ_HEURISTIC_ILP.value or optimizer_type == OPT_TYPE.LQ_HEURISTIC_ILP.value:
+                optimizer = HeuristicILPOptimizer(node=node,
+                                                  task_graph=task_graph,
                                                   disabled_quality_list=[f for f in range(1, q_min_idx)],
-                                                  max_makespan_eff=max_makespan_eff)
-
-            elif optimizer_type == OPT_TYPE.HQ_HEURISTIC_ILP.value:
-                optimizer = HQHeuristicILPOptimizer(resources=resources, task_graph_handler=task_graph_handler,
-                                                  disabled_quality_list=[f for f in range(1, q_min_idx)],
-                                                  max_makespan_eff=max_makespan_eff)
+                                                  timeout=ILP_CONFIG["OPTIMIZER_TIMEOUT"],
+                                                  max_makespan_eff=TASK_GRAPH_CONFIG["makespan_coefficients"][
+                                                      str(makespan_coefficient)],
+                                                  opt_type=optimizer_type)
 
             else:
                 raise Exception("Optimizer Type is UNKNOWN!")
 
-            min_base_power = optimizer.get_base_power()/resources["cores"]
+            max_computation_power = max(value[-1] for value in node.powers.values()) * node.cores
+            max_power = node.get_base_power() + max_computation_power
 
-            max_computation_power = max(value[-1] for value in resources["powers"].values()) * resources["cores"]
-
-            # min_computation_power = min(value[0] for value in resources["powers"].values()) * resources["cores"]
-            min_computation_power = min(value[0] for value in resources["powers"].values())
-
-
-            max_power = optimizer.get_base_power() + max_computation_power
+            min_computation_power = min(value[0] for value in node.powers.values())
+            min_base_power = node.get_base_power() / node.cores
             min_power = min_base_power + min_computation_power
-            # min_power = optimizer.get_base_power() + min_computation_power
 
-            total_power_budget = min_power + (((max_power - min_power)/(2**num_energy_budgets)) * (2**budget_idx))
+            energy_budget_offset = (max_power - min_power) / (2 ** num_energy_budgets)
+            total_power_budget = min_power + (energy_budget_offset * (2 ** budget_idx))
 
-            energy_budget = total_power_budget * optimizer.get_max_makespan(
-                optimizer.task_graph_handler.total_workload) * optimizer.max_makespan_eff
+            energy_budget = total_power_budget * node.get_max_makespan(task_graph.total_workload) * \
+                            TASK_GRAPH_CONFIG["makespan_coefficients"][str(makespan_coefficient)]
 
             opt_res = optimizer.optimize(energy_budget, max_power, r=1)
 
-            result = optimizer.get_results(opt_res["status"])
-
-            opt_res["energy_budget"] = energy_budget
-            if len(result['sink_task_quality']) > 0:
-                opt_res["min_quality"] = result['sink_task_quality']['output_quality'].min()
-            else:
-                opt_res["min_quality"] = 0
-            opt_res_df = pd.DataFrame([opt_res], columns=["status", "opt_time", "energy_budget", "min_quality"])
+            result = optimizer.get_results(opt_res["status"], opt_res["opt_time"], energy_budget)
 
             file_name_template = optimizer_type + "_QMinIndex_" + str(q_min_idx) + "_EBL_" + str(budget_idx) + "_"
 
-            outputHandler.write(result["energy"], file_name_template + "energy.csv")
-            outputHandler.write(result["time"], file_name_template + "time.csv")
-            outputHandler.write(result["mapping"], file_name_template + "mapping.csv")
-            outputHandler.write(result["core_status"], file_name_template + "core_status.csv")
-            outputHandler.write(result["sink_task_quality"], file_name_template + "sink_task_quality.csv")
-            outputHandler.write(opt_res_df, file_name_template + "optimization.csv")
+            outputHandler.write_all(result, file_name_template)
+
             if optimizer_type == OPT_TYPE.HQ_HEURISTIC_ILP.value or optimizer_type == OPT_TYPE.LQ_HEURISTIC_ILP.value:
                 break
