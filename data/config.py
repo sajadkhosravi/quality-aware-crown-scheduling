@@ -57,4 +57,9 @@ TASK_GRAPH_CONFIG = {
             [1.0, 0.500, 0.333, 0.250],
         ],
     },
+    "makespan_coefficients": {
+        "LOOSE": 2.0,
+        "MODERATE": 1.0,
+        "TIGHT": 0.5,
+    }
 }
