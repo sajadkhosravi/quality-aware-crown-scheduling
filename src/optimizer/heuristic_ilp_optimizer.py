@@ -111,6 +111,8 @@ class HeuristicILPOptimizer(Optimizer):
                     selected_fvf_list[task_id - 1] = self.get_lowest_available_fvf(available_fvf_list[task_id - 1])
                 else:
                     selected_fvf_list[task_id - 1] = self.get_highest_available_fvf(available_fvf_list[task_id - 1])
+                if selected_fvf_list[task_id - 1] == (-1, -1, -1):
+                    return [], OPT_STATUS.INFEASIBLE
                 available_fvf_list_copy = self.clone_available_fvf_list(available_fvf_list)
                 available_fvf_list_copy[task_id - 1] = available_fvf_list_copy[task_id - 1].loc[
                     (available_fvf_list_copy[task_id - 1]["f_in"] == selected_fvf_list[task_id - 1][0])
