@@ -42,3 +42,8 @@ class Node:
     def get_task_energy(self, task_workload, task_type, core_group, freq_lvl, parallel_efficiency):
         runtime = self.get_task_runtime(task_workload, core_group, freq_lvl, parallel_efficiency)
         return runtime * self.powers[task_type][freq_lvl - 1] * self.get_group_width(core_group)
+
+    def get_max_power(self):
+        max_computation_power = max(value[-1] for value in self.powers.values()) * self.cores
+        max_power = self.get_base_power() + max_computation_power
+        return max_power
