@@ -140,7 +140,7 @@ class HeuristicILPOptimizer(Optimizer):
 
         return selected_fvf_list, OPT_STATUS.FEASIBLE
 
-    def optimize_step_two(self, r=1):
+    def optimize_step_two(self):
         self.I = range(1, self.node.num_core_groups + 1)
         self.J = range(1, self.task_graph.num_tasks + 1)
 
@@ -172,7 +172,7 @@ class HeuristicILPOptimizer(Optimizer):
                     self.task_graph.tasks[j - 1].get_measured_par_eff(
                         int(self.y_df.loc[self.y_df["task"] == j].iloc[0]["output_quality"]),
                         self.node.get_group_width(i))) for i in
-                             self.node.get_groups(c) for j in self.J for k in self.K) <= r * max_makespan,
+                             self.node.get_groups(c) for j in self.J for k in self.K) <= max_makespan,
                 name="constraint_core_{0}_not_overload".format(c)
             )
 
@@ -221,7 +221,7 @@ class HeuristicILPOptimizer(Optimizer):
             "opt_time": optimization_time
         }
 
-    def optimize(self, energy_budget, max_power, r=1):
+    def optimize(self, alpha=0.001):
         self.F = self.task_graph.quality_list
         self.I = []
         self.J = []
@@ -244,14 +244,14 @@ class HeuristicILPOptimizer(Optimizer):
         self.y_df = pd.DataFrame(selected_fvf_list, columns=['input_quality', 'version', 'output_quality'])
         self.y_df.insert(0, 'task', self.y_df.index + 1)
 
-        step2_res = self.optimize_step_two(r)
+        step2_res = self.optimize_step_two()
 
         return {
             "status": step2_res["status"],
             "opt_time": optimization_time_step_one + step2_res["opt_time"]
         }
 
-    def get_results(self, status, opt_time, energy_budget):
+    def get_results(self, status, opt_time):
         if self.opt_model.SolCount > 0:
             if status == OPT_STATUS.TIMEOUT:
                 # TODO: Check the solution is feasible
@@ -320,8 +320,7 @@ class HeuristicILPOptimizer(Optimizer):
                 "execution": [execution_energy_sum],
                 "idle": [0.0],
                 "base": [base_energy],
-                "total": [execution_energy_sum + base_energy],
-                "budget": [energy_budget]
+                "total": [execution_energy_sum + base_energy]
             })
 
             time_df = pd.DataFrame({
