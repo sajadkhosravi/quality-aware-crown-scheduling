@@ -226,8 +226,11 @@ class ILPOptimizer(Optimizer):
                 "time": [opt_time],
                 "status": [status.value],
                 "objective_value": [self.opt_model.objVal],
-                "min_sink_quality": [sink_task_quality_df["output_quality"].min()],
-                "avg_sink_quality": [sink_task_quality_df["output_quality"].mean()],
+                "min_sink_quality": [int(sink_task_quality_df["output_quality"].min())],
+                "avg_sink_quality": [int(sink_task_quality_df["output_quality"].mean())],
+                "min_sink_quality_value": [self.task_graph.tasks[0].get_quality_value(int(sink_task_quality_df["output_quality"].min()))],
+                "avg_sink_quality_value": [self.task_graph.tasks[0].get_quality_value(int(sink_task_quality_df["output_quality"].mean()))],
+                "energy": [execution_energy_sum + base_energy]
             })
 
             return {
