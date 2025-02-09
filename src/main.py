@@ -11,19 +11,20 @@ import sys
 import os
 
 if __name__ == '__main__':
-    if len(sys.argv) < 5:
+    if len(sys.argv) < 6:
         print(
-            "Please specify optimizer type, task set file (including path), path to output directory and max makespan eff!")
+            "Please specify optimizer type, task set type(RANDOM|EdgeDetection), task set file (including path), path to output directory and max makespan eff!")
         sys.exit(1)
 
     optimizer_type = sys.argv[1]
-    input_filename = sys.argv[2]
-    output_path = sys.argv[3]
-    makespan_coefficient = sys.argv[4]
+    task_set_type = sys.argv[2]
+    input_filename = sys.argv[3]
+    output_path = sys.argv[4]
+    makespan_coefficient = sys.argv[5]
 
-    resolutions = TASK_GRAPH_CONFIG["qualities"]
+    resolutions = TASK_GRAPH_CONFIG["qualities"][task_set_type]
     parallel_eff_per_resolution = TASK_GRAPH_CONFIG["parallel_eff_per_quality"]
-    task_graph = TaskGraph(input_filename, resolutions, parallel_eff_per_resolution)
+    task_graph = TaskGraph(input_filename, resolutions, parallel_eff_per_resolution, task_set_type)
     outputHandler = CSVOutputHandler(output_path)
 
     for q_min_idx in range(1, len(resolutions) + 1):

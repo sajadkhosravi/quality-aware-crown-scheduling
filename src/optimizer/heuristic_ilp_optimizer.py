@@ -11,7 +11,8 @@ import time
 
 class HeuristicILPOptimizer(Optimizer):
 
-    def __init__(self, node, task_graph, disabled_quality_list, timeout, opt_type=OPT_TYPE.HQ_HEURISTIC_ILP, min_quality=-1, max_makespan_eff=1):
+    def __init__(self, node, task_graph, disabled_quality_list, timeout, opt_type=OPT_TYPE.HQ_HEURISTIC_ILP,
+                 min_quality=-1, max_makespan_eff=1):
         super().__init__(node, task_graph, disabled_quality_list, min_quality, max_makespan_eff)
         self.opt_type = opt_type
 
@@ -172,6 +173,7 @@ class HeuristicILPOptimizer(Optimizer):
                     i,
                     k,
                     self.task_graph.tasks[j - 1].get_measured_par_eff(
+                        int(self.y_df.loc[self.y_df["task"] == j].iloc[0]["version"]),
                         int(self.y_df.loc[self.y_df["task"] == j].iloc[0]["output_quality"]),
                         self.node.get_group_width(i))) for i in
                              self.node.get_groups(c) for j in self.J for k in self.K) <= max_makespan,
@@ -200,6 +202,7 @@ class HeuristicILPOptimizer(Optimizer):
                                                               "input_quality"]), int(
                     self.y_df.loc[self.y_df["task"] == j].iloc[0]["output_quality"])),
             self.task_graph.tasks[j - 1].type, i, k, self.task_graph.tasks[j - 1].get_measured_par_eff(
+                int(self.y_df.loc[self.y_df["task"] == j].iloc[0]["version"]),
                 int(self.y_df.loc[self.y_df["task"] == j].iloc[0]["output_quality"]), self.node.get_group_width(i))) for
                                  i in self.I for j in self.J for k in self.K) + grb.quicksum(
             (self.z_vars[c] / self.node.cores) * self.node.get_base_power() * max_makespan for c in
@@ -288,7 +291,8 @@ class HeuristicILPOptimizer(Optimizer):
                                                                                   int(row.output_quality)),
                             i,
                             int(row.frequency),
-                            self.task_graph.tasks[int(row.task) - 1].get_measured_par_eff(int(row.output_quality),
+                            self.task_graph.tasks[int(row.task) - 1].get_measured_par_eff(int(row.version),
+                                                                                          int(row.output_quality),
                                                                                           self.node.get_group_width(i))
                         )
 
@@ -307,7 +311,8 @@ class HeuristicILPOptimizer(Optimizer):
                     self.task_graph.tasks[int(row.task) - 1].type,
                     int(row.group),
                     int(row.frequency),
-                    self.task_graph.tasks[int(row.task) - 1].get_measured_par_eff(int(row.output_quality),
+                    self.task_graph.tasks[int(row.task) - 1].get_measured_par_eff(int(row.version),
+                                                                                  int(row.output_quality),
                                                                                   self.node.get_group_width(
                                                                                       int(row.group)))
                 )

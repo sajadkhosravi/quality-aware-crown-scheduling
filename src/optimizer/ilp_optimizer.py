@@ -61,7 +61,7 @@ class ILPOptimizer(Optimizer):
             self.opt_model.addConstr(
                 grb.quicksum(self.x_vars[i, (j, v, f, fprime), k] * self.node.get_task_runtime(
                     self.task_graph.tasks[j - 1].get_workload(v, f, fprime), i, k,
-                    self.task_graph.tasks[j - 1].get_measured_par_eff(fprime, self.node.get_group_width(i))) for i in
+                    self.task_graph.tasks[j - 1].get_measured_par_eff(v, fprime, self.node.get_group_width(i))) for i in
                              self.node.get_groups(c) for j in self.J for v in self.V[j - 1] for f in self.F for
                              fprime in self.F for k in self.K) <= max_makespan,
                 name="constraint_core_{0}_not_overload".format(c)
@@ -119,7 +119,7 @@ class ILPOptimizer(Optimizer):
         objective = (1-alpha) * ((grb.quicksum(
             self.x_vars[i, (j, v, f, fprime), k] * self.node.get_task_energy(
                 self.task_graph.tasks[j - 1].get_workload(v, f, fprime), self.task_graph.tasks[j - 1].type, i, k,
-                self.task_graph.tasks[j - 1].get_measured_par_eff(fprime, self.node.get_group_width(i))) for i in self.I
+                self.task_graph.tasks[j - 1].get_measured_par_eff(v, fprime, self.node.get_group_width(i))) for i in self.I
             for j in self.J for v in self.V[j - 1] for f in self.F for fprime in self.F for k in
             self.K) + grb.quicksum(
             (self.z_vars[c] / self.node.cores) * self.node.get_base_power() * max_makespan for c in
@@ -183,7 +183,8 @@ class ILPOptimizer(Optimizer):
                                                                                   int(row.output_quality)),
                             i,
                             int(row.frequency),
-                            self.task_graph.tasks[int(row.task) - 1].get_measured_par_eff(int(row.output_quality),
+                            self.task_graph.tasks[int(row.task) - 1].get_measured_par_eff(int(row.version),
+                                                                                          int(row.output_quality),
                                                                                           self.node.get_group_width(i))
                         )
 
@@ -202,7 +203,8 @@ class ILPOptimizer(Optimizer):
                     self.task_graph.tasks[int(row.task) - 1].type,
                     int(row.group),
                     int(row.frequency),
-                    self.task_graph.tasks[int(row.task) - 1].get_measured_par_eff(int(row.output_quality),
+                    self.task_graph.tasks[int(row.task) - 1].get_measured_par_eff(int(row.version),
+                                                                                  int(row.output_quality),
                                                                                   self.node.get_group_width(
                                                                                       int(row.group)))
                 )
