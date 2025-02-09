@@ -8,58 +8,61 @@
   <key id="v_task_name" for="node" attr.name="task_name" attr.type="string"/>
   <key id="v_versions" for="node" attr.name="versions" attr.type="double"/>
   <key id="v_workload_list" for="node" attr.name="workload_list" attr.type="string"/>
-  <key id="v_max_width_list" for="node" attr.name="max_width_list" attr.type="string"/>
+  <key id="v_max_width" for="node" attr.name="max_width" attr.type="double"/>
   <key id="e_data_transfer" for="edge" attr.name="data_transfer" attr.type="double"/>
   <graph id="G" edgedefault="directed">
     <node id="n0">
       <data key="v_task_type">READIMG</data>
       <data key="v_task_name">instance0_task0</data>
-      <data key="v_versions">2</data>
-      <data key="v_workload_list">4.47,6.93,9.55,10.51,-1,-1,19.06,22.44,23.57,-1,-1,-1,-1,36.53,39.06,-1,-1,6.95,9.98,-1,13.84,-1,18.85,21.32,23.3,-1,29.22,-1,-1,-1,-1,41.16</data>
-      <data key="v_max_width_list">4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4</data>
+      <data key="v_versions">1</data>
+      <data key="v_workload_list">5.29,5.61,9.29,11.36,14.41,16.68,17.61,20.9,24.38,-1,28.47,30.19,33.99,35.65,-1,41.74</data>
+      <data key="v_max_width">4</data>
     </node>
     <node id="n1">
-      <data key="v_task_type">HSOBEL</data>
+      <data key="v_task_type">COMBINEIMGS</data>
       <data key="v_task_name">instance0_task1</data>
-      <data key="v_versions">2</data>
-      <data key="v_workload_list">-1,5.59,-1,10.44,14.93,16.31,18.9,-1,24.65,26.5,29.85,30.81,-1,37.5,38.02,-1,-1,6.07,9.15,-1,14.79,15.39,-1,20.9,-1,25.44,28.5,30.58,-1,36.06,37.67,40.2</data>
-      <data key="v_max_width_list">2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2</data>
+      <data key="v_versions">1</data>
+      <data key="v_workload_list">-1,-1,9.96,-1,12.87,-1,18.54,20.87,24.74,27.01,29.28,31.57,-1,35.49,39.1,40.09</data>
+      <data key="v_max_width">2</data>
     </node>
     <node id="n2">
-      <data key="v_task_type">SHARPEN</data>
+      <data key="v_task_type">HSOBEL</data>
       <data key="v_task_name">instance0_task2</data>
       <data key="v_versions">2</data>
-      <data key="v_workload_list">3.89,7.36,-1,-1,-1,16.3,19.4,21.01,23.06,-1,29.49,30.37,33.63,-1,39.35,42.37,4.87,5.55,9.14,10.72,14.43,-1,-1,21.36,23.72,27.24,27.72,30.77,33.71,-1,37.76,40.47</data>
-      <data key="v_max_width_list">2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2</data>
+      <data key="v_workload_list">3.52,-1,8.2,10.62,-1,-1,-1,20.51,-1,25.84,29.1,31.85,33.74,36.38,38.58,-1,4.47,7.38,-1,-1,-1,17.16,17.95,21.8,24.48,25.23,-1,30.35,33.1,-1,39.54,40.69</data>
+      <data key="v_max_width">4</data>
     </node>
     <node id="n3">
-      <data key="v_task_type">HSOBEL</data>
+      <data key="v_task_type">COMBINEIMGS</data>
       <data key="v_task_name">instance0_task3</data>
-      <data key="v_versions">2</data>
-      <data key="v_workload_list">4.45,5.82,8.3,12.16,13.59,-1,-1,21.04,25.0,-1,27.83,31.08,-1,-1,37.95,-1,3.39,-1,-1,10.4,12.74,15.72,-1,20.87,-1,-1,-1,30.76,-1,-1,38.95,-1</data>
-      <data key="v_max_width_list">4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4</data>
+      <data key="v_versions">1</data>
+      <data key="v_workload_list">4.82,7.1,8.71,10.79,-1,-1,-1,20.88,22.8,-1,27.54,31.07,32.95,-1,-1,42.45</data>
+      <data key="v_max_width">2</data>
     </node>
     <node id="n4">
       <data key="v_task_type">WRITEIMG</data>
       <data key="v_task_name">instance0_task4</data>
-      <data key="v_versions">1</data>
-      <data key="v_workload_list">3.42,-1,9.65,-1,14.54,15.65,-1,-1,23.54,27.32,28.71,30.52,34.1,-1,38.07,-1</data>
-      <data key="v_max_width_list">1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1</data>
+      <data key="v_versions">2</data>
+      <data key="v_workload_list">4.63,-1,-1,11.69,-1,-1,-1,-1,23.37,-1,29.55,30.64,34.13,37.23,38.88,41.44,4.11,-1,9.51,10.54,-1,-1,-1,21.43,24.06,27.11,28.08,-1,32.57,-1,39.45,-1</data>
+      <data key="v_max_width">2</data>
     </node>
     <edge source="n1" target="n4">
-      <data key="e_data_transfer">1.0702</data>
+      <data key="e_data_transfer">1.4355</data>
     </edge>
     <edge source="n2" target="n4">
-      <data key="e_data_transfer">1.7219</data>
+      <data key="e_data_transfer">1.1866</data>
     </edge>
-    <edge source="n3" target="n2">
-      <data key="e_data_transfer">1.3717</data>
+    <edge source="n3" target="n4">
+      <data key="e_data_transfer">1.4252</data>
     </edge>
     <edge source="n0" target="n1">
-      <data key="e_data_transfer">1.969</data>
+      <data key="e_data_transfer">1.7049</data>
+    </edge>
+    <edge source="n0" target="n2">
+      <data key="e_data_transfer">1.839</data>
     </edge>
     <edge source="n0" target="n3">
-      <data key="e_data_transfer">1.9999</data>
+      <data key="e_data_transfer">1.5621</data>
     </edge>
   </graph>
 </graphml>
