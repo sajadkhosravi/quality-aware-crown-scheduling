@@ -19,7 +19,7 @@ RESOURCES_CONFIG = {
 
 TASK_GRAPH_CONFIG = {
     "qualities": {
-        "EdgeDetection": ["100x75_L", "100x75_H", "200x150_L", "200x150_H", "400x300_L", "400x300_H", "800x600_L",
+        "REAL": ["100x75_L", "100x75_H", "200x150_L", "200x150_H", "400x300_L", "400x300_H", "800x600_L",
                           "800x600_H"],
 
         "Random": [7500, 30000, 120000, 480000]

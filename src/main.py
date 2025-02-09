@@ -13,7 +13,7 @@ import os
 if __name__ == '__main__':
     if len(sys.argv) < 6:
         print(
-            "Please specify optimizer type, task set type(RANDOM|EdgeDetection), task set file (including path), path to output directory and max makespan eff!")
+            "Please specify optimizer type, task set type(RANDOM|REAL), task set file (including path), path to output directory and max makespan eff!")
         sys.exit(1)
 
     optimizer_type = sys.argv[1]

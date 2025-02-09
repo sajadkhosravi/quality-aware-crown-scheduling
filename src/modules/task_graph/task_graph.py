@@ -10,7 +10,7 @@ class TaskGraph:
 
     def __init__(self, input_file_path, qualities, parallel_eff, app_name):
         self.graph = igraph.load(input_file_path)
-        if app_name == "EdgeDetection":
+        if app_name == "REAL":
             workload_path = os.path.join(os.path.dirname(input_file_path), "workloads")
             quality_values_path = os.path.join(os.path.join(os.path.dirname(input_file_path), "qualities"), "quality_values.csv")
             quality_values = pd.read_csv(quality_values_path)

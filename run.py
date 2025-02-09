@@ -20,7 +20,7 @@ APPLICATIONS = {
         "data_path": "./data/graphs/Quality4/RandomDAGs/LargeGraphs",
         "output_path": "./output/" + str(time) + "/RandomDAGs/LargeGraphs/",
         "sizes": ["large"],
-        "instances": range(10),
+        "instances": range(20),
         "input_file_name_patten": "graph_ts{ID}_{SIZE}_task_sets",
         "deadlines": ["LOOSE", "MODERATE", "TIGHT"],
         "methods": ["ILP", "HQ_HEURISTIC_ILP", "LQ_HEURISTIC_ILP"]
@@ -30,7 +30,7 @@ APPLICATIONS = {
         "data_path": "./data/graphs/Quality4/RandomDAGs/MediumGraphs",
         "output_path": "./output/" + str(time) + "/RandomDAGs/MediumGraphs/",
         "sizes": ["medium"],
-        "instances": range(10),
+        "instances": range(20),
         "input_file_name_patten": "graph_ts{ID}_{SIZE}_task_sets",
         "deadlines": ["LOOSE", "MODERATE", "TIGHT"],
         "methods": ["ILP", "HQ_HEURISTIC_ILP", "LQ_HEURISTIC_ILP"]
@@ -40,7 +40,27 @@ APPLICATIONS = {
         "data_path": "./data/graphs/Quality4/RandomDAGs/SmallGraphs",
         "output_path": "./output/" + str(time) + "/RandomDAGs/SmallGraphs/",
         "sizes": ["small"],
-        "instances": range(10),
+        "instances": range(20),
+        "input_file_name_patten": "graph_ts{ID}_{SIZE}_task_sets",
+        "deadlines": ["LOOSE", "MODERATE", "TIGHT"],
+        "methods": ["ILP", "HQ_HEURISTIC_ILP", "LQ_HEURISTIC_ILP"]
+    },
+    "IndependentTaskGraphs": {
+        "type": "RANDOM",
+        "data_path": "./data/graphs/Quality4/IndependentTaskGraphs",
+        "output_path": "./output/" + str(time) + "/IndependentTaskGraphs",
+        "sizes": ["medium"],
+        "instances": range(20),
+        "input_file_name_patten": "graph_ts{ID}_{SIZE}_task_sets",
+        "deadlines": ["LOOSE", "MODERATE", "TIGHT"],
+        "methods": ["ILP", "HQ_HEURISTIC_ILP", "LQ_HEURISTIC_ILP"]
+    },
+    "ChainOfTaskGraphs": {
+        "type": "RANDOM",
+        "data_path": "./data/graphs/Quality4/ChainOfTaskGraphs",
+        "output_path": "./output/" + str(time) + "/ChainOfTaskGraphs",
+        "sizes": ["medium"],
+        "instances": range(20),
         "input_file_name_patten": "graph_ts{ID}_{SIZE}_task_sets",
         "deadlines": ["LOOSE", "MODERATE", "TIGHT"],
         "methods": ["ILP", "HQ_HEURISTIC_ILP", "LQ_HEURISTIC_ILP"]
@@ -48,10 +68,10 @@ APPLICATIONS = {
 }
 
 
-def optimization(data_path, input_file, method, makespan_coeff, output_path):
+def optimization(data_path, app_type, input_file, method, makespan_coeff, output_path):
     input_path = data_path + "/" + input_file + ".graphml"
     try:
-        command_template = "python ./src/main.py " + method + " " + input_path + " " + output_path + " " + makespan_coeff
+        command_template = "python ./src/main.py " + method + " " + app_type + " " + input_path + " " + output_path + " " + makespan_coeff
         subprocess.run(command_template, shell=True, check=True)
     except subprocess.CalledProcessError as e:
         print(f"Error running command: {e}")
@@ -67,7 +87,7 @@ if __name__ == '__main__':
                     for m in APPLICATIONS[application]["methods"]:
                         output_path = APPLICATIONS[application][
                                           "output_path"] + "/" + input_file_name + "/" + deadline + "/" + m
-                        optimization(APPLICATIONS[application]["data_path"], input_file_name, m, deadline, output_path)
+                        optimization(APPLICATIONS[application]["data_path"], APPLICATIONS[application]["type"], input_file_name, m, deadline, output_path)
 
             if APPLICATIONS[application]["type"] == "RANDOM":
                 for size in APPLICATIONS[application]["sizes"]:
@@ -76,5 +96,5 @@ if __name__ == '__main__':
                         for m in APPLICATIONS[application]["methods"]:
                             output_path = APPLICATIONS[application][
                                               "output_path"] + "/" + deadline + "/" + m + "/" + input_file_name
-                            optimization(APPLICATIONS[application]["data_path"], input_file_name, m, deadline,
+                            optimization(APPLICATIONS[application]["data_path"], APPLICATIONS[application]["type"], input_file_name, m, deadline,
                                          output_path)
