@@ -1,9 +1,8 @@
-from queue import Queue, LifoQueue
-
 from src.optimizer.optimizer import Optimizer
 from src.modules.optimizer.optimizer_status import Status as OPT_STATUS
 from src.modules.optimizer.optimizer_type import Type as OPT_TYPE
 
+from queue import Queue, LifoQueue
 import gurobipy as grb
 import pandas as pd
 import time
@@ -15,11 +14,9 @@ class HeuristicILPOptimizer(Optimizer):
                  min_quality=-1, max_makespan_eff=1):
         super().__init__(node, task_graph, disabled_quality_list, min_quality, max_makespan_eff)
         self.opt_type = opt_type
+        self.ilp_timeout = timeout
 
-        # ---------------- Load Optimizer -----------------
-        self.opt_model = grb.Model(name="MIP Model")
-        self.opt_model.setParam('TimeLimit', timeout)
-        # =================================================
+
 
     def get_available_fvf_df_list(self):
         available_fvf_list = []
@@ -49,7 +46,7 @@ class HeuristicILPOptimizer(Optimizer):
         return tuple([row["f_in"], row["version"], row["f_out"]])
 
     def get_lowest_available_fvf(self, available_fvf_df):
-        df = available_fvf_df[available_fvf_df["is_active"]].sort_values(by=['workload'], ascending=[True])
+        df = available_fvf_df[available_fvf_df["is_active"]].sort_values(by=['f_out', 'workload'], ascending=[True, True])
         if len(df) == 0:
             return tuple([-1, -1, -1])
         row = df.iloc[0]
@@ -147,7 +144,9 @@ class HeuristicILPOptimizer(Optimizer):
         self.I = range(1, self.node.num_core_groups + 1)
         self.J = range(1, self.task_graph.num_tasks + 1)
 
+
         max_makespan = self.node.get_max_makespan(self.task_graph.total_workload) * self.max_makespan_eff
+
 
         self.x_vars = {
             (i, j, k): self.opt_model.addVar(vtype=grb.GRB.BINARY, name="x_{0}_{1}_{2}".format(i, j, k))
@@ -227,29 +226,45 @@ class HeuristicILPOptimizer(Optimizer):
         }
 
     def optimize(self, alpha=0.001):
-        self.F = self.task_graph.quality_list
-        self.I = []
-        self.J = []
-        self.K = range(1, len(self.node.frequencies) + 1)
-        self.x_vars = {}
-        self.z_vars = {}
-        self.visited_task_stack = LifoQueue()
-        self.y_df = pd.DataFrame()
+        step2_res = {
+            "status": OPT_STATUS.INFEASIBLE,
+            "opt_time": 0.0
+        }
+        optimization_time_step_one = 0.0
+        for i in range(len(self.task_graph.quality_list)):
+            self.F = self.task_graph.quality_list
+            self.I = []
+            self.J = []
+            self.K = range(1, len(self.node.frequencies) + 1)
+            self.x_vars = {}
+            self.z_vars = {}
+            self.visited_task_stack = LifoQueue()
+            self.y_df = pd.DataFrame()
 
-        start_time_step_one = time.perf_counter()
-        selected_fvf_list, status_step_one = self.optimize_step_one()
-        end_time_step_one = time.perf_counter()
-        optimization_time_step_one = end_time_step_one - start_time_step_one
-        if status_step_one == OPT_STATUS.INFEASIBLE:
-            return {
-                "status": OPT_STATUS.INFEASIBLE,
-                "opt_time": optimization_time_step_one
-            }
+            # ---------------- Load Optimizer -----------------
+            self.opt_model = grb.Model(name="MIP Model")
+            self.opt_model.setParam('TimeLimit', self.ilp_timeout)
+            # =================================================
 
-        self.y_df = pd.DataFrame(selected_fvf_list, columns=['input_quality', 'version', 'output_quality'])
-        self.y_df.insert(0, 'task', self.y_df.index + 1)
+            start_time_step_one = time.perf_counter()
+            selected_fvf_list, status_step_one = self.optimize_step_one()
+            end_time_step_one = time.perf_counter()
+            optimization_time_step_one = end_time_step_one - start_time_step_one
+            if status_step_one == OPT_STATUS.INFEASIBLE:
+                return {
+                    "status": OPT_STATUS.INFEASIBLE,
+                    "opt_time": optimization_time_step_one
+                }
 
-        step2_res = self.optimize_step_two()
+            self.y_df = pd.DataFrame(selected_fvf_list, columns=['input_quality', 'version', 'output_quality'])
+            self.y_df.insert(0, 'task', self.y_df.index + 1)
+
+            step2_res = self.optimize_step_two()
+
+            if step2_res["status"] != OPT_STATUS.INFEASIBLE or self.opt_type == OPT_TYPE.LQ_HEURISTIC_ILP:
+                break
+
+            self.disabled_quality_list.append(self.task_graph.quality_list[len(self.task_graph.quality_list) - 1 - i])
 
         return {
             "status": step2_res["status"],
@@ -336,8 +351,10 @@ class HeuristicILPOptimizer(Optimizer):
                 "objective_value": [self.opt_model.objVal],
                 "min_sink_quality": [int(sink_task_quality_df["output_quality"].min())],
                 "avg_sink_quality": [int(sink_task_quality_df["output_quality"].mean())],
-                "min_sink_quality_value": [self.task_graph.tasks[0].get_quality_value(int(sink_task_quality_df["output_quality"].min()))],
-                "avg_sink_quality_value": [self.task_graph.tasks[0].get_quality_value(int(sink_task_quality_df["output_quality"].mean()))],
+                "min_sink_quality_value": [
+                    self.task_graph.tasks[0].get_quality_value(int(sink_task_quality_df["output_quality"].min()))],
+                "avg_sink_quality_value": [
+                    self.task_graph.tasks[0].get_quality_value(int(sink_task_quality_df["output_quality"].mean()))],
                 "energy": [execution_energy_sum + base_energy]
             })
             return {
