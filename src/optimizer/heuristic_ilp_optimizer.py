@@ -231,6 +231,7 @@ class HeuristicILPOptimizer(Optimizer):
             "opt_time": 0.0
         }
         optimization_time_step_one = 0.0
+        overall_time = 0.0
         for i in range(len(self.task_graph.quality_list)):
             self.F = self.task_graph.quality_list
             self.I = []
@@ -250,16 +251,20 @@ class HeuristicILPOptimizer(Optimizer):
             selected_fvf_list, status_step_one = self.optimize_step_one()
             end_time_step_one = time.perf_counter()
             optimization_time_step_one = end_time_step_one - start_time_step_one
+
+            overall_time += optimization_time_step_one
             if status_step_one == OPT_STATUS.INFEASIBLE:
                 return {
                     "status": OPT_STATUS.INFEASIBLE,
-                    "opt_time": optimization_time_step_one
+                    "opt_time": overall_time
                 }
 
             self.y_df = pd.DataFrame(selected_fvf_list, columns=['input_quality', 'version', 'output_quality'])
             self.y_df.insert(0, 'task', self.y_df.index + 1)
 
             step2_res = self.optimize_step_two()
+
+            overall_time += step2_res["opt_time"]
 
             if step2_res["status"] != OPT_STATUS.INFEASIBLE or self.opt_type == OPT_TYPE.LQ_HEURISTIC_ILP:
                 break
@@ -268,7 +273,7 @@ class HeuristicILPOptimizer(Optimizer):
 
         return {
             "status": step2_res["status"],
-            "opt_time": optimization_time_step_one + step2_res["opt_time"]
+            "opt_time": overall_time
         }
 
     def get_results(self, status, opt_time):
