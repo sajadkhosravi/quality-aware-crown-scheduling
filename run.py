@@ -7,9 +7,8 @@ APPLICATIONS = {
         "type": "REAL",
         "data_path": "./data/graphs/Quality8/EdgeDetection",
         "input_file_names": [
-            "TS_edge_detection_4_qualities_1_rep",
-            "TS_edge_detection_4_qualities_2_rep",
-            "TS_edge_detection_4_qualities_4_rep",
+            "TS_edge_detection_4_qualities_5_rep",
+            "TS_edge_detection_4_qualities_10_rep",
         ],
         "output_path": "./output/EdgeDetection",
         "deadlines": ["LOOSE", "MODERATE", "TIGHT"],
@@ -86,7 +85,7 @@ if __name__ == '__main__':
                 for input_file_name in APPLICATIONS[application]["input_file_names"]:
                     for m in APPLICATIONS[application]["methods"]:
                         output_path = APPLICATIONS[application][
-                                          "output_path"] + "/" + input_file_name + "/" + deadline + "/" + m
+                                          "output_path"] + "/" + deadline + "/" + m + "/" + input_file_name
                         optimization(APPLICATIONS[application]["data_path"], APPLICATIONS[application]["type"], input_file_name, m, deadline, output_path)
 
             if APPLICATIONS[application]["type"] == "RANDOM":
