@@ -10,7 +10,7 @@ APPLICATIONS = {
             "TS_edge_detection_4_qualities_5_rep",
             "TS_edge_detection_4_qualities_10_rep",
         ],
-        "output_path": "./output/EdgeDetection",
+        "output_path": "./output/" + str(time) + "/EdgeDetection",
         "deadlines": ["LOOSE", "MODERATE", "TIGHT"],
         "methods": ["ILP", "HQ_HEURISTIC_ILP", "LQ_HEURISTIC_ILP"]
     },
