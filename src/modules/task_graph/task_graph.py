@@ -32,7 +32,7 @@ class TaskGraph:
 
         for task in self.tasks:
             task.in_degree = len(self.get_predecessors(task.id))
-            task.out_degree = len(self.get_predecessors(task.id))
+            task.out_degree = len(self.get_successors(task.id))
 
         for i in range(len(self.graph.es)):
             source = self.graph.es[i].source + 1
