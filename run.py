@@ -63,7 +63,17 @@ APPLICATIONS = {
         "input_file_name_patten": "graph_ts{ID}_{SIZE}_task_sets",
         "deadlines": ["LOOSE", "MODERATE", "TIGHT"],
         "methods": ["ILP", "HQ_HEURISTIC_ILP", "LQ_HEURISTIC_ILP"]
-    }
+    },
+    "XLargeDAGs": {
+        "type": "RANDOM",
+        "data_path": "./data/graphs/Quality4/RandomDAGs/LargeGraphs",
+        "output_path": "./output/" + str(time) + "/RandomDAGs/XLargeGraphs/",
+        "sizes": ["xlarge"],
+        "instances": range(20),
+        "input_file_name_patten": "graph_ts{ID}_{SIZE}_task_sets",
+        "deadlines": ["LOOSE", "MODERATE", "TIGHT"],
+        "methods": ["ILP", "HQ_HEURISTIC_ILP", "LQ_HEURISTIC_ILP"]
+    },
 }
 
 
@@ -86,7 +96,8 @@ if __name__ == '__main__':
                     for m in APPLICATIONS[application]["methods"]:
                         output_path = APPLICATIONS[application][
                                           "output_path"] + "/" + deadline + "/" + m + "/" + input_file_name
-                        optimization(APPLICATIONS[application]["data_path"], APPLICATIONS[application]["type"], input_file_name, m, deadline, output_path)
+                        optimization(APPLICATIONS[application]["data_path"], APPLICATIONS[application]["type"],
+                                     input_file_name, m, deadline, output_path)
 
             if APPLICATIONS[application]["type"] == "RANDOM":
                 for size in APPLICATIONS[application]["sizes"]:
@@ -95,5 +106,6 @@ if __name__ == '__main__':
                         for m in APPLICATIONS[application]["methods"]:
                             output_path = APPLICATIONS[application][
                                               "output_path"] + "/" + deadline + "/" + m + "/" + input_file_name
-                            optimization(APPLICATIONS[application]["data_path"], APPLICATIONS[application]["type"], input_file_name, m, deadline,
+                            optimization(APPLICATIONS[application]["data_path"], APPLICATIONS[application]["type"],
+                                         input_file_name, m, deadline,
                                          output_path)
