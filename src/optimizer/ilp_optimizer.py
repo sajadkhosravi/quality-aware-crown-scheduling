@@ -8,7 +8,7 @@ import time
 
 class ILPOptimizer(Optimizer):
 
-    def __init__(self, node, task_graph, disabled_quality_list, timeout, min_quality=0, max_makespan_eff=1):
+    def __init__(self, node, task_graph, disabled_quality_list, timeout, min_quality=-1, max_makespan_eff=1):
         super().__init__(node, task_graph, disabled_quality_list, min_quality, max_makespan_eff)
 
         # ---------------- Load Optimizer -----------------
