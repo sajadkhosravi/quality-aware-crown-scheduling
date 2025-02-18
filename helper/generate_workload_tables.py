@@ -6,6 +6,7 @@ resolutions = ["100x75", "200x150", "400x300", "800x600"]
 
 special1 = ["VSOBELLOWQ", "HSOBELLOWQ"]
 special2 = ["WRITEIMG"]
+special3 = ["READIMG"]
 has_flow_function = ["COMBINEIMGS"]
 
 if __name__ == "__main__":
@@ -47,6 +48,20 @@ if __name__ == "__main__":
                         for q in quality_per_resolution:
                             workload[resolutions[rprime] + "_" + q] = -1.0
                     workload[resolutions[r_idx] + "_" + quality] = round(measurements.iloc[row][resolutions[r_idx]], 3)
+
+                elif measurements.iloc[row]["task"] in special3:
+                    if r_idx != len(resolutions) - 1 or quality == "L":
+                        for rprime in range(len(resolutions)):
+                            for q in quality_per_resolution:
+                                workload[resolutions[rprime] + "_" + q] = -1.0
+
+                    else:
+                        rescaling = measurements[measurements["task"] == "RESCALE"].iloc[0][resolutions[r_idx]]
+                        for rprime in range(len(resolutions) - 1):
+                            workload[resolutions[rprime] + "_H"] = round(measurements.iloc[row][resolutions[r_idx]] + rescaling, 3)
+                            workload[resolutions[rprime] + "_L"] = -1.0
+                        workload[resolutions[r_idx] + "_H"] = round(measurements.iloc[row][resolutions[r_idx]], 3)
+                        workload[resolutions[r_idx] + "_L"] = -1.0
 
                 elif measurements.iloc[row]["task"] in has_flow_function:
                     for q in quality_per_resolution:
