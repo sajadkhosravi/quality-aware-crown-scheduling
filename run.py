@@ -66,7 +66,7 @@ APPLICATIONS = {
     },
     "XLargeDAGs": {
         "type": "RANDOM",
-        "data_path": "./data/graphs/Quality4/RandomDAGs/LargeGraphs",
+        "data_path": "./data/graphs/Quality4/RandomDAGs/XLargeGraphs",
         "output_path": "./output/" + str(time) + "/RandomDAGs/XLargeGraphs/",
         "sizes": ["xlarge"],
         "instances": range(20),
