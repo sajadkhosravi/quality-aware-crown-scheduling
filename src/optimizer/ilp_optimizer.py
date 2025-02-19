@@ -148,9 +148,6 @@ class ILPOptimizer(Optimizer):
 
     def get_results(self, status, opt_time):
         if self.opt_model.SolCount > 0:
-            if status == OPT_STATUS.TIMEOUT:
-                # TODO: Check the solution is feasible
-                pass
             status = OPT_STATUS.FEASIBLE
             x_df = pd.DataFrame.from_dict(self.x_vars, orient="index", columns=["variable_object"])
             x_df.index = pd.MultiIndex.from_tuples(x_df.index, names=["group", "task_incarnation", "frequency"])

@@ -278,9 +278,6 @@ class HeuristicILPOptimizer(Optimizer):
 
     def get_results(self, status, opt_time):
         if self.opt_model.SolCount > 0:
-            if status == OPT_STATUS.TIMEOUT:
-                # TODO: Check the solution is feasible
-                return {}
             status = OPT_STATUS.FEASIBLE
             x_df = pd.DataFrame.from_dict(self.x_vars, orient="index", columns=["variable_object"])
             x_df.index = pd.MultiIndex.from_tuples(x_df.index, names=["group", "task", "frequency"])
@@ -337,7 +334,7 @@ class HeuristicILPOptimizer(Optimizer):
                                                                                       int(row.group)))
                 )
 
-            max_makespan = self.node.get_max_makespan(self.task_graph.total_workload)
+            max_makespan = self.node.get_max_makespan(self.task_graph.total_workload) * self.max_makespan_eff
             base_energy = 0
             for c in range(1, self.node.cores + 1):
                 base_energy += (z_df[z_df.core == c].iloc[
