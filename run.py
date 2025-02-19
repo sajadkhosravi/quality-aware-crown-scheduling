@@ -7,8 +7,9 @@ APPLICATIONS = {
         "type": "REAL",
         "data_path": "./data/graphs/Quality8/EdgeDetection",
         "input_file_names": [
-            "TS_edge_detection_5_rep",
-            "TS_edge_detection_10_rep",
+            "TS_edge_detection_2_rep",
+            "TS_edge_detection_4_rep",
+            "TS_edge_detection_8_rep",
         ],
         "output_path": "./output/" + str(time) + "/EdgeDetection",
         "deadlines": ["LOOSE", "MODERATE", "TIGHT"],

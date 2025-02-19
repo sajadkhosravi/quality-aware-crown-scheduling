@@ -190,6 +190,114 @@
       <data key="v_versions">1</data>
       <data key="v_max_width">1</data>
     </node>
+    <node id="n30">
+      <data key="v_task_name">read6</data>
+      <data key="v_task_type">READIMG</data>
+      <data key="v_versions">1</data>
+      <data key="v_max_width">1</data>
+    </node>
+    <node id="n31">
+      <data key="v_task_name">enhancecontrast6</data>
+      <data key="v_task_type">SHARPEN</data>
+      <data key="v_versions">1</data>
+      <data key="v_max_width">4</data>
+    </node>
+    <node id="n32">
+      <data key="v_task_name">vsobel6</data>
+      <data key="v_task_type">VSOBEL</data>
+      <data key="v_versions">2</data>
+      <data key="v_max_width">4</data>
+    </node>
+    <node id="n33">
+      <data key="v_task_name">hsobel6</data>
+      <data key="v_task_type">HSOBEL</data>
+      <data key="v_versions">2</data>
+      <data key="v_max_width">4</data>
+    </node>
+    <node id="n34">
+      <data key="v_task_name">combineimage6</data>
+      <data key="v_task_type">COMBINEIMGS</data>
+      <data key="v_versions">1</data>
+      <data key="v_max_width">4</data>
+    </node>
+    <node id="n35">
+      <data key="v_task_name">writeimage6</data>
+      <data key="v_task_type">WRITEIMG</data>
+      <data key="v_versions">1</data>
+      <data key="v_max_width">1</data>
+    </node>
+    <node id="n36">
+      <data key="v_task_name">read7</data>
+      <data key="v_task_type">READIMG</data>
+      <data key="v_versions">1</data>
+      <data key="v_max_width">1</data>
+    </node>
+    <node id="n37">
+      <data key="v_task_name">enhancecontrast7</data>
+      <data key="v_task_type">SHARPEN</data>
+      <data key="v_versions">1</data>
+      <data key="v_max_width">4</data>
+    </node>
+    <node id="n38">
+      <data key="v_task_name">vsobel7</data>
+      <data key="v_task_type">VSOBEL</data>
+      <data key="v_versions">2</data>
+      <data key="v_max_width">4</data>
+    </node>
+    <node id="n39">
+      <data key="v_task_name">hsobel7</data>
+      <data key="v_task_type">HSOBEL</data>
+      <data key="v_versions">2</data>
+      <data key="v_max_width">4</data>
+    </node>
+    <node id="n40">
+      <data key="v_task_name">combineimage7</data>
+      <data key="v_task_type">COMBINEIMGS</data>
+      <data key="v_versions">1</data>
+      <data key="v_max_width">4</data>
+    </node>
+    <node id="n41">
+      <data key="v_task_name">writeimage7</data>
+      <data key="v_task_type">WRITEIMG</data>
+      <data key="v_versions">1</data>
+      <data key="v_max_width">1</data>
+    </node>
+    <node id="n42">
+      <data key="v_task_name">read8</data>
+      <data key="v_task_type">READIMG</data>
+      <data key="v_versions">1</data>
+      <data key="v_max_width">1</data>
+    </node>
+    <node id="n43">
+      <data key="v_task_name">enhancecontrast8</data>
+      <data key="v_task_type">SHARPEN</data>
+      <data key="v_versions">1</data>
+      <data key="v_max_width">4</data>
+    </node>
+    <node id="n44">
+      <data key="v_task_name">vsobel8</data>
+      <data key="v_task_type">VSOBEL</data>
+      <data key="v_versions">2</data>
+      <data key="v_max_width">4</data>
+    </node>
+    <node id="n45">
+      <data key="v_task_name">hsobel8</data>
+      <data key="v_task_type">HSOBEL</data>
+      <data key="v_versions">2</data>
+      <data key="v_max_width">4</data>
+    </node>
+    <node id="n46">
+      <data key="v_task_name">combineimage8</data>
+      <data key="v_task_type">COMBINEIMGS</data>
+      <data key="v_versions">1</data>
+      <data key="v_max_width">4</data>
+    </node>
+    <node id="n47">
+      <data key="v_task_name">writeimage8</data>
+      <data key="v_task_type">WRITEIMG</data>
+      <data key="v_versions">1</data>
+      <data key="v_max_width">1</data>
+    </node>
     <edge id="e0_1" source="n0" target="n1">
     </edge>
     <edge id="e1_2" source="n1" target="n2">
@@ -249,6 +357,42 @@
     <edge id="e27_28" source="n27" target="n28">
     </edge>
     <edge id="e28_29" source="n28" target="n29">
+    </edge>
+    <edge id="e30_31" source="n30" target="n31">
+    </edge>
+    <edge id="e31_32" source="n31" target="n32">
+    </edge>
+    <edge id="e31_33" source="n31" target="n33">
+    </edge>
+    <edge id="e32_34" source="n32" target="n34">
+    </edge>
+    <edge id="e33_34" source="n33" target="n34">
+    </edge>
+    <edge id="e34_35" source="n34" target="n35">
+    </edge>
+    <edge id="e36_37" source="n36" target="n37">
+    </edge>
+    <edge id="e37_38" source="n37" target="n38">
+    </edge>
+    <edge id="e37_39" source="n37" target="n39">
+    </edge>
+    <edge id="e38_40" source="n38" target="n40">
+    </edge>
+    <edge id="e39_40" source="n39" target="n40">
+    </edge>
+    <edge id="e40_41" source="n40" target="n41">
+    </edge>
+    <edge id="e42_43" source="n42" target="n43">
+    </edge>
+    <edge id="e43_44" source="n43" target="n44">
+    </edge>
+    <edge id="e43_45" source="n43" target="n45">
+    </edge>
+    <edge id="e44_46" source="n44" target="n46">
+    </edge>
+    <edge id="e45_46" source="n45" target="n46">
+    </edge>
+    <edge id="e46_47" source="n46" target="n47">
     </edge>
   </graph>
 </graphml>
