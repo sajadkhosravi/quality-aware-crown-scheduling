@@ -11,9 +11,9 @@ import sys
 import os
 
 if __name__ == '__main__':
-    if len(sys.argv) < 6:
+    if len(sys.argv) < 7:
         print(
-            "Please specify optimizer type, task set type(RANDOM|REAL), task set file (including path), path to output directory and max makespan eff!")
+            "Please specify optimizer type, task set type(RANDOM|REAL), task set file (including path), path to output directory, max makespan eff, and setup!")
         sys.exit(1)
 
     optimizer_type = sys.argv[1]
@@ -21,6 +21,7 @@ if __name__ == '__main__':
     input_filename = sys.argv[3]
     output_path = sys.argv[4]
     makespan_coefficient = sys.argv[5]
+    setup = sys.argv[6]
 
     resolutions = TASK_GRAPH_CONFIG[task_set_type]["qualities"]
     parallel_eff_per_resolution = TASK_GRAPH_CONFIG[task_set_type]["parallel_eff_per_quality"]
@@ -28,14 +29,15 @@ if __name__ == '__main__':
     outputHandler = CSVOutputHandler(output_path)
 
     for q_min_idx in range(1, len(resolutions) + 1):
-        node = Node(RESOURCES_CONFIG)
+        node = Node(RESOURCES_CONFIG[int(setup)])
         if optimizer_type == OPT_TYPE.ILP.value:
             optimizer = ILPOptimizer(node=node,
                                      task_graph=task_graph,
                                      disabled_quality_list=[f for f in range(1, q_min_idx)],
                                      timeout=ILP_CONFIG["OPTIMIZER_TIMEOUT"],
                                      max_makespan_eff=TASK_GRAPH_CONFIG[task_set_type]["makespan_coefficients"][
-                                         str(makespan_coefficient)])
+                                         str(makespan_coefficient)],
+                                     setup=int(setup))
 
         elif optimizer_type == OPT_TYPE.HQ_HEURISTIC_ILP.value or optimizer_type == OPT_TYPE.LQ_HEURISTIC_ILP.value:
             optimizer = HeuristicILPOptimizer(node=node,
@@ -44,7 +46,8 @@ if __name__ == '__main__':
                                               timeout=ILP_CONFIG["OPTIMIZER_TIMEOUT"],
                                               max_makespan_eff=TASK_GRAPH_CONFIG[task_set_type]["makespan_coefficients"][
                                                   str(makespan_coefficient)],
-                                              opt_type=optimizer_type)
+                                              opt_type=optimizer_type,
+                                              setup=int(setup))
 
         else:
             raise Exception("Optimizer Type is UNKNOWN!")

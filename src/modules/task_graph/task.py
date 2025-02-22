@@ -17,7 +17,10 @@ class Task:
         self.quality_values = quality_values
         self.parallel_eff_per_quality = parallel_eff_per_quality
         self.workload_list = [[[] for _ in range(len(self.quality_list))] for _ in range(self.num_versions)]
-        self.max_width = int(task_info["max_width"])
+        if self.type == "READIMG" or self.type == "WRITEIMG":
+            self.max_width = 1
+        else:
+            self.max_width = 8
         available_workloads = []
         if workload_path != "":
             for v in range(self.num_versions):
@@ -70,8 +73,17 @@ class Task:
         else:
             return self.quality_values.iloc[0][self.qualities[quality_index - 1]]
 
-    def get_measured_par_eff(self, version, quality, procs_alloc):
-        if len(self.quality_values) == 0:
-            return self.parallel_eff_per_quality[0][quality - 1][int(procs_alloc) - 1]
+    def get_measured_par_eff(self, version, quality, procs_alloc, setup):
+        if setup == 0:
+            if len(self.quality_values) == 0:
+                return self.parallel_eff_per_quality[0][quality - 1][int(procs_alloc) - 1]
+            else:
+                return self.parallel_eff_per_quality[version - 1][quality - 1][int(procs_alloc) - 1]
         else:
-            return self.parallel_eff_per_quality[version - 1][quality - 1][int(procs_alloc) - 1]
+            # Computation of parallel efficiency as for Sanders Speck scheduler
+            R = 0.3
+            if procs_alloc == 1:
+                return 1.0
+            if procs_alloc > 1 and procs_alloc <= self.max_width:
+                return 1.0 - R * procs_alloc ** 2 / self.max_width ** 2
+            return 0.000001
