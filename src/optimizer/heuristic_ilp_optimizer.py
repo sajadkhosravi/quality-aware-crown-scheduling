@@ -1,9 +1,8 @@
-from queue import Queue, LifoQueue
-
 from src.optimizer.optimizer import Optimizer
 from src.modules.optimizer.optimizer_status import Status as OPT_STATUS
 from src.modules.optimizer.optimizer_type import Type as OPT_TYPE
 
+from queue import Queue, LifoQueue
 import gurobipy as grb
 import pandas as pd
 import time
@@ -11,14 +10,13 @@ import time
 
 class HeuristicILPOptimizer(Optimizer):
 
-    def __init__(self, node, task_graph, disabled_quality_list, timeout, opt_type=OPT_TYPE.HQ_HEURISTIC_ILP, min_quality=-1, max_makespan_eff=1):
-        super().__init__(node, task_graph, disabled_quality_list, min_quality, max_makespan_eff)
+    def __init__(self, node, task_graph, disabled_quality_list, timeout, opt_type=OPT_TYPE.HQ_HEURISTIC_ILP,
+                 min_quality=-1, max_makespan_eff=1, setup=0):
+        super().__init__(node, task_graph, disabled_quality_list, min_quality, max_makespan_eff, setup)
         self.opt_type = opt_type
+        self.ilp_timeout = timeout
 
-        # ---------------- Load Optimizer -----------------
-        self.opt_model = grb.Model(name="MIP Model")
-        self.opt_model.setParam('TimeLimit', timeout)
-        # =================================================
+
 
     def get_available_fvf_df_list(self):
         available_fvf_list = []
@@ -48,7 +46,7 @@ class HeuristicILPOptimizer(Optimizer):
         return tuple([row["f_in"], row["version"], row["f_out"]])
 
     def get_lowest_available_fvf(self, available_fvf_df):
-        df = available_fvf_df[available_fvf_df["is_active"]].sort_values(by=['workload'], ascending=[True])
+        df = available_fvf_df[available_fvf_df["is_active"]].sort_values(by=['f_out', 'workload'], ascending=[True, True])
         if len(df) == 0:
             return tuple([-1, -1, -1])
         row = df.iloc[0]
@@ -111,6 +109,8 @@ class HeuristicILPOptimizer(Optimizer):
                     selected_fvf_list[task_id - 1] = self.get_lowest_available_fvf(available_fvf_list[task_id - 1])
                 else:
                     selected_fvf_list[task_id - 1] = self.get_highest_available_fvf(available_fvf_list[task_id - 1])
+                if selected_fvf_list[task_id - 1] == (-1, -1, -1):
+                    return [], OPT_STATUS.INFEASIBLE
                 available_fvf_list_copy = self.clone_available_fvf_list(available_fvf_list)
                 available_fvf_list_copy[task_id - 1] = available_fvf_list_copy[task_id - 1].loc[
                     (available_fvf_list_copy[task_id - 1]["f_in"] == selected_fvf_list[task_id - 1][0])
@@ -140,11 +140,13 @@ class HeuristicILPOptimizer(Optimizer):
 
         return selected_fvf_list, OPT_STATUS.FEASIBLE
 
-    def optimize_step_two(self, r=1):
+    def optimize_step_two(self):
         self.I = range(1, self.node.num_core_groups + 1)
         self.J = range(1, self.task_graph.num_tasks + 1)
 
+
         max_makespan = self.node.get_max_makespan(self.task_graph.total_workload) * self.max_makespan_eff
+
 
         self.x_vars = {
             (i, j, k): self.opt_model.addVar(vtype=grb.GRB.BINARY, name="x_{0}_{1}_{2}".format(i, j, k))
@@ -170,9 +172,10 @@ class HeuristicILPOptimizer(Optimizer):
                     i,
                     k,
                     self.task_graph.tasks[j - 1].get_measured_par_eff(
+                        int(self.y_df.loc[self.y_df["task"] == j].iloc[0]["version"]),
                         int(self.y_df.loc[self.y_df["task"] == j].iloc[0]["output_quality"]),
-                        self.node.get_group_width(i))) for i in
-                             self.node.get_groups(c) for j in self.J for k in self.K) <= r * max_makespan,
+                        self.node.get_group_width(i), self.setup)) for i in
+                             self.node.get_groups(c) for j in self.J for k in self.K) <= max_makespan,
                 name="constraint_core_{0}_not_overload".format(c)
             )
 
@@ -198,7 +201,8 @@ class HeuristicILPOptimizer(Optimizer):
                                                               "input_quality"]), int(
                     self.y_df.loc[self.y_df["task"] == j].iloc[0]["output_quality"])),
             self.task_graph.tasks[j - 1].type, i, k, self.task_graph.tasks[j - 1].get_measured_par_eff(
-                int(self.y_df.loc[self.y_df["task"] == j].iloc[0]["output_quality"]), self.node.get_group_width(i))) for
+                int(self.y_df.loc[self.y_df["task"] == j].iloc[0]["version"]),
+                int(self.y_df.loc[self.y_df["task"] == j].iloc[0]["output_quality"]), self.node.get_group_width(i), self.setup)) for
                                  i in self.I for j in self.J for k in self.K) + grb.quicksum(
             (self.z_vars[c] / self.node.cores) * self.node.get_base_power() * max_makespan for c in
             range(1, self.node.cores + 1))
@@ -221,41 +225,59 @@ class HeuristicILPOptimizer(Optimizer):
             "opt_time": optimization_time
         }
 
-    def optimize(self, energy_budget, max_power, r=1):
-        self.F = self.task_graph.quality_list
-        self.I = []
-        self.J = []
-        self.K = range(1, len(self.node.frequencies) + 1)
-        self.x_vars = {}
-        self.z_vars = {}
-        self.visited_task_stack = LifoQueue()
-        self.y_df = pd.DataFrame()
+    def optimize(self, alpha=0.001):
+        step2_res = {
+            "status": OPT_STATUS.INFEASIBLE,
+            "opt_time": 0.0
+        }
+        optimization_time_step_one = 0.0
+        overall_time = 0.0
+        for i in range(len(self.task_graph.quality_list)):
+            self.F = self.task_graph.quality_list
+            self.I = []
+            self.J = []
+            self.K = range(1, len(self.node.frequencies) + 1)
+            self.x_vars = {}
+            self.z_vars = {}
+            self.visited_task_stack = LifoQueue()
+            self.y_df = pd.DataFrame()
 
-        start_time_step_one = time.perf_counter()
-        selected_fvf_list, status_step_one = self.optimize_step_one()
-        end_time_step_one = time.perf_counter()
-        optimization_time_step_one = end_time_step_one - start_time_step_one
-        if status_step_one == OPT_STATUS.INFEASIBLE:
-            return {
-                "status": OPT_STATUS.INFEASIBLE,
-                "opt_time": optimization_time_step_one
-            }
+            # ---------------- Load Optimizer -----------------
+            self.opt_model = grb.Model(name="MIP Model")
+            self.opt_model.setParam('TimeLimit', self.ilp_timeout)
+            # =================================================
 
-        self.y_df = pd.DataFrame(selected_fvf_list, columns=['input_quality', 'version', 'output_quality'])
-        self.y_df.insert(0, 'task', self.y_df.index + 1)
+            start_time_step_one = time.perf_counter()
+            selected_fvf_list, status_step_one = self.optimize_step_one()
+            end_time_step_one = time.perf_counter()
+            optimization_time_step_one = end_time_step_one - start_time_step_one
 
-        step2_res = self.optimize_step_two(r)
+            overall_time += optimization_time_step_one
+            if status_step_one == OPT_STATUS.INFEASIBLE:
+                return {
+                    "status": OPT_STATUS.INFEASIBLE,
+                    "opt_time": overall_time
+                }
+
+            self.y_df = pd.DataFrame(selected_fvf_list, columns=['input_quality', 'version', 'output_quality'])
+            self.y_df.insert(0, 'task', self.y_df.index + 1)
+
+            step2_res = self.optimize_step_two()
+
+            overall_time += step2_res["opt_time"]
+
+            if step2_res["status"] != OPT_STATUS.INFEASIBLE or self.opt_type == OPT_TYPE.LQ_HEURISTIC_ILP:
+                break
+
+            self.disabled_quality_list.append(self.task_graph.quality_list[len(self.task_graph.quality_list) - 1 - i])
 
         return {
             "status": step2_res["status"],
-            "opt_time": optimization_time_step_one + step2_res["opt_time"]
+            "opt_time": overall_time
         }
 
-    def get_results(self, status, opt_time, energy_budget):
+    def get_results(self, status, opt_time):
         if self.opt_model.SolCount > 0:
-            if status == OPT_STATUS.TIMEOUT:
-                # TODO: Check the solution is feasible
-                return {}
             status = OPT_STATUS.FEASIBLE
             x_df = pd.DataFrame.from_dict(self.x_vars, orient="index", columns=["variable_object"])
             x_df.index = pd.MultiIndex.from_tuples(x_df.index, names=["group", "task", "frequency"])
@@ -286,8 +308,10 @@ class HeuristicILPOptimizer(Optimizer):
                                                                                   int(row.output_quality)),
                             i,
                             int(row.frequency),
-                            self.task_graph.tasks[int(row.task) - 1].get_measured_par_eff(int(row.output_quality),
-                                                                                          self.node.get_group_width(i))
+                            self.task_graph.tasks[int(row.task) - 1].get_measured_par_eff(int(row.version),
+                                                                                          int(row.output_quality),
+                                                                                          self.node.get_group_width(i),
+                                                                                          self.setup)
                         )
 
             core_time_df = pd.DataFrame(tc.items(), columns=["core_id", "time"])
@@ -305,12 +329,14 @@ class HeuristicILPOptimizer(Optimizer):
                     self.task_graph.tasks[int(row.task) - 1].type,
                     int(row.group),
                     int(row.frequency),
-                    self.task_graph.tasks[int(row.task) - 1].get_measured_par_eff(int(row.output_quality),
+                    self.task_graph.tasks[int(row.task) - 1].get_measured_par_eff(int(row.version),
+                                                                                  int(row.output_quality),
                                                                                   self.node.get_group_width(
-                                                                                      int(row.group)))
+                                                                                      int(row.group)),
+                                                                                  self.setup)
                 )
 
-            max_makespan = self.node.get_max_makespan(self.task_graph.total_workload)
+            max_makespan = self.node.get_max_makespan(self.task_graph.total_workload) * self.max_makespan_eff
             base_energy = 0
             for c in range(1, self.node.cores + 1):
                 base_energy += (z_df[z_df.core == c].iloc[
@@ -320,16 +346,20 @@ class HeuristicILPOptimizer(Optimizer):
                 "execution": [execution_energy_sum],
                 "idle": [0.0],
                 "base": [base_energy],
-                "total": [execution_energy_sum + base_energy],
-                "budget": [energy_budget]
+                "total": [execution_energy_sum + base_energy]
             })
 
             time_df = pd.DataFrame({
                 "time": [opt_time],
                 "status": [status.value],
                 "objective_value": [self.opt_model.objVal],
-                "min_sink_quality": [sink_task_quality_df["output_quality"].min()],
-                "avg_sink_quality": [sink_task_quality_df["output_quality"].mean()],
+                "min_sink_quality": [int(sink_task_quality_df["output_quality"].min())],
+                "avg_sink_quality": [int(sink_task_quality_df["output_quality"].mean())],
+                "min_sink_quality_value": [
+                    self.task_graph.tasks[0].get_quality_value(int(sink_task_quality_df["output_quality"].min()))],
+                "avg_sink_quality_value": [
+                    self.task_graph.tasks[0].get_quality_value(int(sink_task_quality_df["output_quality"].mean()))],
+                "energy": [execution_energy_sum + base_energy]
             })
             return {
                 "status": status,

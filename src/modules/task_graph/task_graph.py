@@ -1,12 +1,22 @@
-import igraph
 from src.modules.task_graph.task import Task
 from src.modules.task_graph.edge import Edge
+
+import pandas as pd
+import igraph
+import os
 
 
 class TaskGraph:
 
-    def __init__(self, input_file_path, qualities, parallel_eff):
+    def __init__(self, input_file_path, qualities, parallel_eff, app_name):
         self.graph = igraph.load(input_file_path)
+        if app_name == "REAL":
+            workload_path = os.path.join(os.path.dirname(input_file_path), "workloads")
+            quality_values_path = os.path.join(os.path.join(os.path.dirname(input_file_path), "qualities"), "quality_values.csv")
+            quality_values = pd.read_csv(quality_values_path)
+        else:
+            workload_path = ""
+            quality_values = pd.DataFrame()
         self.tasks = []
         self.edges = []
         self.num_tasks = len(self.graph.vs)
@@ -14,7 +24,7 @@ class TaskGraph:
         self.parallel_eff = parallel_eff
         self.total_workload = 0
         for i in range(len(self.graph.vs)):
-            task = Task(i + 1, self.graph.vs[i], qualities, parallel_eff[self.graph.vs[i]["task_type"]])
+            task = Task(i + 1, self.graph.vs[i], qualities, parallel_eff[self.graph.vs[i]["task_type"]], workload_path, quality_values)
             # self.total_workload += task.min_workload
             self.total_workload += task.avg_workload
             # self.total_workload += task.max_workload
@@ -22,7 +32,7 @@ class TaskGraph:
 
         for task in self.tasks:
             task.in_degree = len(self.get_predecessors(task.id))
-            task.out_degree = len(self.get_predecessors(task.id))
+            task.out_degree = len(self.get_successors(task.id))
 
         for i in range(len(self.graph.es)):
             source = self.graph.es[i].source + 1

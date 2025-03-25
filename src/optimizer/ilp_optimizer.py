@@ -8,15 +8,17 @@ import time
 
 class ILPOptimizer(Optimizer):
 
-    def __init__(self, node, task_graph, disabled_quality_list, timeout, min_quality=0, max_makespan_eff=1):
-        super().__init__(node, task_graph, disabled_quality_list, min_quality, max_makespan_eff)
+    def __init__(self, node, task_graph, disabled_quality_list, timeout, min_quality=-1, max_makespan_eff=1, setup=0):
+        super().__init__(node, task_graph, disabled_quality_list, min_quality, max_makespan_eff, setup)
 
         # ---------------- Load Optimizer -----------------
         self.opt_model = grb.Model(name="MIP Model")
         self.opt_model.setParam('TimeLimit', timeout)
         # =================================================
 
-    def optimize(self, energy_budget, max_power, r=1):
+
+
+    def optimize(self, alpha=0.001):
         self.K = range(1, len(self.node.frequencies) + 1)
         self.x_vars = {}
         self.z_vars = {}
@@ -59,9 +61,10 @@ class ILPOptimizer(Optimizer):
             self.opt_model.addConstr(
                 grb.quicksum(self.x_vars[i, (j, v, f, fprime), k] * self.node.get_task_runtime(
                     self.task_graph.tasks[j - 1].get_workload(v, f, fprime), i, k,
-                    self.task_graph.tasks[j - 1].get_measured_par_eff(fprime, self.node.get_group_width(i))) for i in
+                    self.task_graph.tasks[j - 1].get_measured_par_eff(v, fprime, self.node.get_group_width(i),
+                                                                      self.setup)) for i in
                              self.node.get_groups(c) for j in self.J for v in self.V[j - 1] for f in self.F for
-                             fprime in self.F for k in self.K) <= r * max_makespan,
+                             fprime in self.F for k in self.K) <= max_makespan,
                 name="constraint_core_{0}_not_overload".format(c)
             )
 
@@ -111,34 +114,21 @@ class ILPOptimizer(Optimizer):
                                 self.x_vars[i, (sink_task, v, f, fprime_disabled), k].setAttr(grb.GRB.Attr.UB, 0.0)
                                 self.x_vars[i, (sink_task, v, f, fprime_disabled), k].setAttr(grb.GRB.Attr.LB, 0.0)
 
-        self.opt_model.addConstr(
-            grb.quicksum(self.x_vars[i, (j, v, f, fprime), k] * self.node.get_task_energy(
-                self.task_graph.tasks[j - 1].get_workload(v, f, fprime), self.task_graph.tasks[j - 1].type, i, k,
-                self.task_graph.tasks[j - 1].get_measured_par_eff(fprime, self.node.get_group_width(i))) for i in self.I
-                         for j in self.J for v in self.V[j - 1] for f in self.F for fprime in self.F for k in
-                         self.K) + grb.quicksum(
-                (self.z_vars[c] / self.node.cores) * self.node.get_base_power() * max_makespan for c in
-                range(1, self.node.cores + 1)) <= energy_budget,
-            name="constraint_energy_budget"
-        )
+        max_quality = self.task_graph.tasks[0].get_quality_value(len(self.task_graph.quality_list))
+        max_energy = self.node.get_max_power() * max_makespan
 
-        max_quality = self.task_graph.tasks[0].get_quality_value(
-            len(self.task_graph.quality_list))  # * len(self.task_graph.get_sink_tasks())
-        max_energy = max_power * max_makespan
-
-        objective = ((grb.quicksum(
-            self.x_vars[i, (sink, v, f, fprime), k] * self.task_graph.tasks[sink - 1].get_quality_value(fprime) for sink
-            in self.task_graph.get_sink_tasks() for i in self.I for v in self.V[sink - 1] for f in self.F for fprime in
-            self.F for k in self.K) / len(self.task_graph.get_sink_tasks())) / max_quality) - ((grb.quicksum(
+        objective = (1 - alpha) * ((grb.quicksum(
             self.x_vars[i, (j, v, f, fprime), k] * self.node.get_task_energy(
                 self.task_graph.tasks[j - 1].get_workload(v, f, fprime), self.task_graph.tasks[j - 1].type, i, k,
-                self.task_graph.tasks[j - 1].get_measured_par_eff(fprime, self.node.get_group_width(i))) for i in self.I
-            for j in self.J for v in self.V[j - 1] for f in self.F for fprime in self.F for k in
-            self.K) + grb.quicksum(
+                self.task_graph.tasks[j - 1].get_measured_par_eff(v, fprime, self.node.get_group_width(i), self.setup)) for i in
+            self.I for j in self.J for v in self.V[j - 1] for f in self.F for fprime in self.F for k in self.K) + grb.quicksum(
             (self.z_vars[c] / self.node.cores) * self.node.get_base_power() * max_makespan for c in
-            range(1, self.node.cores + 1))) / max_energy)
+            range(1, self.node.cores + 1))) / max_energy) - alpha * ((grb.quicksum(
+            self.x_vars[i, (sink, v, f, fprime), k] * self.task_graph.tasks[sink - 1].get_quality_value(fprime) for sink
+            in self.task_graph.get_sink_tasks() for i in self.I for v in self.V[sink - 1] for f in self.F for fprime in
+            self.F for k in self.K) / len(self.task_graph.get_sink_tasks())) / max_quality)
 
-        self.opt_model.ModelSense = grb.GRB.MAXIMIZE
+        self.opt_model.ModelSense = grb.GRB.MINIMIZE
         self.opt_model.setObjective(objective)
         start_time = time.perf_counter()
         self.opt_model.optimize()
@@ -156,11 +146,8 @@ class ILPOptimizer(Optimizer):
             "opt_time": optimization_time
         }
 
-    def get_results(self, status, opt_time, energy_budget):
+    def get_results(self, status, opt_time):
         if self.opt_model.SolCount > 0:
-            if status == OPT_STATUS.TIMEOUT:
-                # TODO: Check the solution is feasible
-                pass
             status = OPT_STATUS.FEASIBLE
             x_df = pd.DataFrame.from_dict(self.x_vars, orient="index", columns=["variable_object"])
             x_df.index = pd.MultiIndex.from_tuples(x_df.index, names=["group", "task_incarnation", "frequency"])
@@ -193,8 +180,10 @@ class ILPOptimizer(Optimizer):
                                                                                   int(row.output_quality)),
                             i,
                             int(row.frequency),
-                            self.task_graph.tasks[int(row.task) - 1].get_measured_par_eff(int(row.output_quality),
-                                                                                          self.node.get_group_width(i))
+                            self.task_graph.tasks[int(row.task) - 1].get_measured_par_eff(int(row.version),
+                                                                                          int(row.output_quality),
+                                                                                          self.node.get_group_width(i),
+                                                                                          self.setup)
                         )
 
             core_time_df = pd.DataFrame(tc.items(), columns=["core_id", "time"])
@@ -212,9 +201,10 @@ class ILPOptimizer(Optimizer):
                     self.task_graph.tasks[int(row.task) - 1].type,
                     int(row.group),
                     int(row.frequency),
-                    self.task_graph.tasks[int(row.task) - 1].get_measured_par_eff(int(row.output_quality),
+                    self.task_graph.tasks[int(row.task) - 1].get_measured_par_eff(int(row.version),
+                                                                                  int(row.output_quality),
                                                                                   self.node.get_group_width(
-                                                                                      int(row.group)))
+                                                                                      int(row.group)), self.setup)
                 )
 
             max_makespan = self.node.get_max_makespan(self.task_graph.total_workload) * self.max_makespan_eff
@@ -227,16 +217,20 @@ class ILPOptimizer(Optimizer):
                 "execution": [execution_energy_sum],
                 "idle": [0.0],
                 "base": [base_energy],
-                "total": [execution_energy_sum + base_energy],
-                "budget": [energy_budget]
+                "total": [execution_energy_sum + base_energy]
             })
 
             time_df = pd.DataFrame({
                 "time": [opt_time],
                 "status": [status.value],
                 "objective_value": [self.opt_model.objVal],
-                "min_sink_quality": [sink_task_quality_df["output_quality"].min()],
-                "avg_sink_quality": [sink_task_quality_df["output_quality"].mean()],
+                "min_sink_quality": [int(sink_task_quality_df["output_quality"].min())],
+                "avg_sink_quality": [int(sink_task_quality_df["output_quality"].mean())],
+                "min_sink_quality_value": [
+                    self.task_graph.tasks[0].get_quality_value(int(sink_task_quality_df["output_quality"].min()))],
+                "avg_sink_quality_value": [
+                    self.task_graph.tasks[0].get_quality_value(int(sink_task_quality_df["output_quality"].mean()))],
+                "energy": [execution_energy_sum + base_energy]
             })
 
             return {

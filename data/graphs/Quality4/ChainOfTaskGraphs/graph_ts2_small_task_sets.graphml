@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<graphml xmlns="http://graphml.graphdrawing.org/xmlns"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://graphml.graphdrawing.org/xmlns
+         http://graphml.graphdrawing.org/xmlns/1.0/graphml.xsd">
+<!-- Created by igraph -->
+  <key id="v_task_type" for="node" attr.name="task_type" attr.type="string"/>
+  <key id="v_task_name" for="node" attr.name="task_name" attr.type="string"/>
+  <key id="v_versions" for="node" attr.name="versions" attr.type="double"/>
+  <key id="v_workload_list" for="node" attr.name="workload_list" attr.type="string"/>
+  <key id="v_max_width" for="node" attr.name="max_width" attr.type="double"/>
+  <key id="e_data_transfer" for="edge" attr.name="data_transfer" attr.type="double"/>
+  <graph id="G" edgedefault="directed">
+    <node id="n0">
+      <data key="v_task_type">READIMG</data>
+      <data key="v_task_name">instance0_task0</data>
+      <data key="v_versions">2</data>
+      <data key="v_workload_list">2.9,3.95,4.89,5.62,13.4,16.62,17.63,20.49,65.01,70.9,79.32,81.84,-1,303.1,314.42,326.35,2.94,3.7,4.36,5.28,13.14,16.27,-1,20.69,66.36,74.96,78.4,83.66,294.95,300.32,318.91,325.53</data>
+      <data key="v_max_width">2</data>
+    </node>
+    <node id="n1">
+      <data key="v_task_type">VSOBEL</data>
+      <data key="v_task_name">instance0_task1</data>
+      <data key="v_versions">1</data>
+      <data key="v_workload_list">2.46,-1,5.0,5.97,12.65,15.61,18.19,22.39,67.19,74.88,75.72,81.08,297.24,300.81,314.56,320.41</data>
+      <data key="v_max_width">4</data>
+    </node>
+    <node id="n2">
+      <data key="v_task_type">VSOBEL</data>
+      <data key="v_task_name">instance0_task2</data>
+      <data key="v_versions">1</data>
+      <data key="v_workload_list">2.48,3.09,4.43,5.06,13.86,-1,19.97,21.91,66.78,73.25,-1,80.39,292.54,304.81,310.73,328.6</data>
+      <data key="v_max_width">2</data>
+    </node>
+    <node id="n3">
+      <data key="v_task_type">SHARPEN</data>
+      <data key="v_task_name">instance0_task3</data>
+      <data key="v_versions">2</data>
+      <data key="v_workload_list">2.53,3.56,4.16,5.43,-1,17.3,19.6,22.35,65.93,-1,78.67,80.04,299.72,307.01,311.37,323.24,2.09,3.58,4.04,5.56,14.34,15.28,19.27,22.41,69.74,70.59,76.45,82.46,292.44,303.04,319.45,323.03</data>
+      <data key="v_max_width">4</data>
+    </node>
+    <node id="n4">
+      <data key="v_task_type">SHARPEN</data>
+      <data key="v_task_name">instance0_task4</data>
+      <data key="v_versions">2</data>
+      <data key="v_workload_list">-1,3.27,-1,5.03,12.91,15.02,-1,21.38,68.01,70.98,78.87,80.99,-1,309.97,311.24,327.99,2.48,3.27,4.83,5.05,14.95,-1,18.21,20.31,69.98,70.61,78.38,83.42,293.75,301.05,318.85,-1</data>
+      <data key="v_max_width">2</data>
+    </node>
+    <node id="n5">
+      <data key="v_task_type">SHARPEN</data>
+      <data key="v_task_name">instance0_task5</data>
+      <data key="v_versions">2</data>
+      <data key="v_workload_list">2.71,3.88,4.54,-1,13.74,16.3,17.62,20.92,69.49,73.68,78.14,83.72,296.18,307.58,-1,329.93,2.1,3.33,4.68,5.26,14.41,16.85,17.98,20.72,67.53,74.72,76.83,83.94,292.04,-1,317.31,321.98</data>
+      <data key="v_max_width">4</data>
+    </node>
+    <node id="n6">
+      <data key="v_task_type">VSOBEL</data>
+      <data key="v_task_name">instance0_task6</data>
+      <data key="v_versions">2</data>
+      <data key="v_workload_list">2.5,3.49,4.28,-1,12.85,16.87,19.9,20.0,66.89,71.38,76.45,80.02,294.85,305.09,317.53,322.86,2.46,3.17,4.79,-1,14.89,16.59,19.27,20.81,68.52,71.24,77.63,82.92,295.85,304.57,310.86,324.2</data>
+      <data key="v_max_width">4</data>
+    </node>
+    <node id="n7">
+      <data key="v_task_type">COMBINEIMGS</data>
+      <data key="v_task_name">instance0_task7</data>
+      <data key="v_versions">2</data>
+      <data key="v_workload_list">2.14,3.87,4.02,-1,13.43,15.45,19.97,22.02,66.52,73.27,-1,81.81,291.96,305.4,318.23,321.84,2.84,3.16,4.13,5.33,13.71,15.27,19.09,21.72,68.03,-1,75.51,80.67,294.22,-1,310.93,320.89</data>
+      <data key="v_max_width">4</data>
+    </node>
+    <node id="n8">
+      <data key="v_task_type">HSOBEL</data>
+      <data key="v_task_name">instance0_task8</data>
+      <data key="v_versions">1</data>
+      <data key="v_workload_list">2.47,3.1,4.76,5.65,12.92,17.41,19.44,20.46,67.65,73.91,77.84,80.26,290.15,306.77,-1,324.48</data>
+      <data key="v_max_width">2</data>
+    </node>
+    <node id="n9">
+      <data key="v_task_type">WRITEIMG</data>
+      <data key="v_task_name">instance0_task9</data>
+      <data key="v_versions">1</data>
+      <data key="v_workload_list">2.23,-1,4.52,5.12,14.95,17.05,19.95,20.58,67.65,73.53,78.87,82.35,290.34,302.9,317.12,321.33</data>
+      <data key="v_max_width">4</data>
+    </node>
+    <edge source="n1" target="n2">
+      <data key="e_data_transfer">1.32</data>
+    </edge>
+    <edge source="n0" target="n1">
+      <data key="e_data_transfer">1.1245</data>
+    </edge>
+    <edge source="n2" target="n3">
+      <data key="e_data_transfer">1.9557</data>
+    </edge>
+    <edge source="n3" target="n4">
+      <data key="e_data_transfer">1.3034</data>
+    </edge>
+    <edge source="n4" target="n5">
+      <data key="e_data_transfer">1.8082</data>
+    </edge>
+    <edge source="n5" target="n6">
+      <data key="e_data_transfer">1.5889</data>
+    </edge>
+    <edge source="n6" target="n7">
+      <data key="e_data_transfer">1.6701</data>
+    </edge>
+    <edge source="n7" target="n8">
+      <data key="e_data_transfer">1.6527</data>
+    </edge>
+    <edge source="n8" target="n9">
+      <data key="e_data_transfer">1.5804</data>
+    </edge>
+  </graph>
+</graphml>
