@@ -35,14 +35,14 @@ python3 ./src/main.py <optimizer_type> <task_set_type> <input_file_path> <output
 
 ### Arguments
 
-| Argument          | Type | Choices                                              | Description                   |
-|-------------------|------|------------------------------------------------------|-------------------------------|
-| `optimizer_type`  | str  | *Defined by* `optimizer_type_choices`                | Type of optimizer to use.     |
-| `task_set_type`   | str  | `RANDOM`, `REAL`                                     | Type of task set.             |
-| `input_file_path` | str  | *Any valid file path*                                | Path to the task set file.    |
-| `output_path`     | str  | *Any valid directory path*                           | Path to the output directory. |
-| `deadline_str`    | str  | `TIGHT`, `MODERATE`, `LOOSE`                         | Deadline constraint.          |
-| `setup`           | int  | 0 (4 cores), 1 (8 cores), 2 (16 cores), 3 (32 cores) | Setup configuration number.   |
+| Argument          | Type | Choices                                                | Description                   |
+|-------------------|------|--------------------------------------------------------|-------------------------------|
+| `optimizer_type`  | str  | *Defined by* `src/modules/optimizer/optimizer_type.py` | Type of optimizer to use.     |
+| `task_set_type`   | str  | `RANDOM`, `REAL`                                       | Type of task set.             |
+| `input_file_path` | str  | *Any valid file path*                                  | Path to the task set file.    |
+| `output_path`     | str  | *Any valid directory path*                             | Path to the output directory. |
+| `deadline_str`    | str  | `TIGHT`, `MODERATE`, `LOOSE`                           | Deadline constraint.          |
+| `setup`           | int  | 0 (4 cores), 1 (8 cores), 2 (16 cores), 3 (32 cores)   | Setup configuration number.   |
 
 ### Example
 
