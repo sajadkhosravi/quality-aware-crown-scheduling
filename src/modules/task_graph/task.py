@@ -20,7 +20,7 @@ class Task:
         if self.type == "READIMG" or self.type == "WRITEIMG":
             self.max_width = 1
         else:
-            self.max_width = 8
+            self.max_width = 1024
         available_workloads = []
         if workload_path != "":
             for v in range(self.num_versions):
@@ -74,16 +74,26 @@ class Task:
             return self.quality_values.iloc[0][self.qualities[quality_index - 1]]
 
     def get_measured_par_eff(self, version, quality, procs_alloc, setup):
+        procs_alloc = int(procs_alloc)
         if setup == 0:
             if len(self.quality_values) == 0:
-                return self.parallel_eff_per_quality[0][quality - 1][int(procs_alloc) - 1]
+                return self.parallel_eff_per_quality[0][quality - 1][procs_alloc - 1]
             else:
-                return self.parallel_eff_per_quality[version - 1][quality - 1][int(procs_alloc) - 1]
+                return self.parallel_eff_per_quality[version - 1][quality - 1][procs_alloc - 1]
         else:
-            # Computation of parallel efficiency as for Sanders Speck scheduler
-            R = 0.3
-            if procs_alloc == 1:
-                return 1.0
-            if procs_alloc > 1 and procs_alloc <= self.max_width:
-                return 1.0 - R * procs_alloc ** 2 / self.max_width ** 2
-            return 0.000001
+            if procs_alloc <= len(self.parallel_eff_per_quality[0][quality - 1]):
+                if len(self.quality_values) == 0:
+                    return self.parallel_eff_per_quality[0][quality - 1][procs_alloc - 1]
+                else:
+                    return self.parallel_eff_per_quality[version - 1][quality - 1][procs_alloc - 1]
+            elif self.max_width == 1:
+                return 1 / procs_alloc
+            else:
+                if len(self.quality_values) == 0:
+                    diff = 1.0 - self.parallel_eff_per_quality[0][quality - 1][-1]
+                    measured_data_arr_size = len(self.parallel_eff_per_quality[0][quality - 1])
+                else:
+                    diff = 1.0 - self.parallel_eff_per_quality[version - 1][quality - 1][-1]
+                    measured_data_arr_size = len(self.parallel_eff_per_quality[version - 1][quality - 1])
+                value = 1.0 - ((diff * procs_alloc) / measured_data_arr_size)
+                return value if value > 0 else 0.000001

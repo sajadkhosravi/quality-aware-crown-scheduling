@@ -3,7 +3,8 @@ import time
 
 time = int(time.time())
 
-SETUP = 1
+# Should be modified according to the setup used
+SETUP = 0
 
 APPLICATIONS = {
     "EdgeDetection": {
