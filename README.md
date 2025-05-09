@@ -1,5 +1,4 @@
-# Quality-Aware Energy-Efficient Scheduling of Moldable-Parallel Streaming Computations on Heterogeneous Multicore CPUs
-with DVFS.
+# Quality-Aware Energy-Efficient Scheduling of Moldable-Parallel Streaming Computations on Heterogeneous Multicore CPUs with DVFS.
 
 We solve the optimization problem of scheduling stream computations with parallelizable, multi-variant tasks onto a
 heterogeneous parallel system with DVFS, such that the overall energy consumption is minimized while maintaining a given
