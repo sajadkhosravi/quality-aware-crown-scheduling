@@ -17,8 +17,8 @@ def argument_parser():
     parser = argparse.ArgumentParser(description="Run the optimizer with the specified configuration.")
     parser.add_argument("optimizer_type", choices=optimizer_type_choices, type=str, help="Type of optimizer to use.")
     parser.add_argument("task_set_type", choices=["RANDOM", "REAL"], help="Type of task set.")
-    parser.add_argument("task_set_file", type=str, help="Path to the task set file.")
-    parser.add_argument("output_dir", type=str, help="Path to the output directory.")
+    parser.add_argument("input_file_path", type=str, help="Path to the task set file.")
+    parser.add_argument("output_path", type=str, help="Path to the output directory.")
     parser.add_argument("deadline_str", type=str, choices=["TIGHT", "MODERATE", "LOOSE"], help="Deadline.")
     parser.add_argument("setup", type=int, help="Setup configuration.")
 
@@ -30,7 +30,7 @@ if __name__ == '__main__':
 
     resolutions = TASK_GRAPH_CONFIG[args.task_set_type]["qualities"]
     parallel_eff_per_resolution = TASK_GRAPH_CONFIG[args.task_set_type]["parallel_eff_per_quality"]
-    task_graph = TaskGraph(args.input_filename, resolutions, parallel_eff_per_resolution, args.task_set_type)
+    task_graph = TaskGraph(args.input_file_path, resolutions, parallel_eff_per_resolution, args.task_set_type)
     outputHandler = CSVOutputHandler(args.output_path)
 
     for q_min_idx in range(1, len(resolutions) + 1):
